@@ -93,7 +93,7 @@ echo [*] Dang cai mo-dun bo tro OCR doc anh va VieNeu-TTS...
 "%~dp0.venv\Scripts\pip.exe" install --disable-pip-version-check onnxruntime rapidocr
 if errorlevel 1 echo [LUU Y] Bo qua OCR offline - khong anh huong tinh nang dung video chinh.
 
-"%~dp0.venv\Scripts\pip.exe" install --disable-pip-version-check vieneu
+"%~dp0.venv\Scripts\pip.exe" install --disable-pip-version-check "tokenizers>=0.20,<1.0" vieneu
 if errorlevel 1 echo [LUU Y] Bo qua VieNeu-TTS - giong CapCut va Edge-TTS van hoat dong day du.
 
 REM ========================================================

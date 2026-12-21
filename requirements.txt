@@ -2,6 +2,7 @@ fastapi>=0.115.0
 uvicorn[standard]>=0.30.0
 playwright>=1.49.0
 edge-tts>=7.0.0
+tokenizers>=0.20,<1.0
 vieneu>=3.8.0
 capcut-tts-api @ https://github.com/K07VN/capcut-tts-api/archive/refs/heads/main.zip
 pydantic>=2.9.0

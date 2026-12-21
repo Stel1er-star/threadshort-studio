@@ -436,6 +436,9 @@ async def _edge_stream_single_chunk(
 class EdgeTTSProvider:
     """Free Microsoft Edge Neural TTS with sentence-chunked WordBoundary timestamps, WAV accuracy, and cache."""
 
+    def __init__(self, allow_fallback: bool = True) -> None:
+        self.allow_fallback = allow_fallback
+
     async def synthesize(self, text: str, persona: VoicePersona, out_path: Path, trim_silence: bool = True) -> TTSResult:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         if not _has_speakable_chars(text):
@@ -498,8 +501,13 @@ class EdgeTTSProvider:
                     await asyncio.sleep(0.25)
 
             if not all_edge_ok or not chunk_wavs:
-                if _is_vieneu_available() and persona.language == "vi":
-                    return await VieNeuTTSProvider().synthesize(clean_text, persona, out_path, trim_silence=trim_silence)
+                if self.allow_fallback and _is_vieneu_available() and persona.language == "vi":
+                    try:
+                        return await VieNeuTTSProvider(allow_fallback=False).synthesize(
+                            clean_text, persona, out_path, trim_silence=trim_silence
+                        )
+                    except Exception:
+                        pass
                 try:
                     return await _synthesize_google_tts_fallback(
                         clean_text, persona, out_path, trim_silence=trim_silence
@@ -673,6 +681,23 @@ def _get_vieneu_engine() -> Any:
                     else:
                         os.environ["HF_HUB_OFFLINE"] = prev_off
 
+                # Compatibility shim for HuggingFace tokenizers>=1.0.0 where Tokenizer.from_file()
+                # returns an editable Tokenizer without .encode() until .compile() is called!
+                for _holder in (
+                    eng,
+                    getattr(eng, "engine", None),
+                    getattr(eng, "_engine", None),
+                    getattr(eng, "_backend", None),
+                ):
+                    if _holder is None:
+                        continue
+                    _tok = getattr(_holder, "tokenizer", None)
+                    if _tok is not None and not hasattr(_tok, "encode") and hasattr(_tok, "compile"):
+                        try:
+                            _holder.tokenizer = _tok.compile()
+                        except Exception:
+                            pass
+
                 # Enroll curated ViralCrawl pro narrator voices once in memory (~0.5s) for smooth, natural narration
                 voices_dir = ASSETS_DIR / "voices"
                 for v_name, fname, gender in (
@@ -722,6 +747,9 @@ def _split_vieneu_sentences(text: str, max_len: int = 180) -> list[str]:
 
 class VieNeuTTSProvider:
     """Offline 48kHz VieNeu-TTS v3 Turbo (ONNX) — natural expressive Vietnamese male/female voices, zero 1006 blocks."""
+
+    def __init__(self, allow_fallback: bool = True) -> None:
+        self.allow_fallback = allow_fallback
 
     def _synthesize_sync(self, text: str, persona: VoicePersona, out_path: Path, trim_silence: bool = True) -> TTSResult:
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -807,7 +835,21 @@ class VieNeuTTSProvider:
                 raw_mp3.unlink(missing_ok=True)
             except Exception:
                 pass
-        return await asyncio.to_thread(self._synthesize_sync, text, persona, out_path, trim_silence)
+        try:
+            return await asyncio.to_thread(self._synthesize_sync, text, persona, out_path, trim_silence)
+        except Exception:
+            if not self.allow_fallback:
+                raise
+            if _is_capcut_available() and persona.language == "vi":
+                try:
+                    return await CapCutTTSProvider(allow_fallback=False).synthesize(
+                        text, persona, out_path, trim_silence=trim_silence
+                    )
+                except Exception:
+                    pass
+            return await EdgeTTSProvider(allow_fallback=False).synthesize(
+                text, persona, out_path, trim_silence=trim_silence
+            )
 
 
 _CAPCUT_AVAILABLE: bool | None = None
@@ -841,10 +883,13 @@ class CapCutTTSProvider:
     """Native Vietnamese CapCut Neural TTS (Cô Gái Hoạt Ngôn, Thanh Niên Tự Tin, Nhỏ Ngọt Ngào, Alex Đại Đế...).
     Falls back seamlessly to offline VieNeu 48kHz (ViralCrawl/CIT) — NEVER to robotic Google TTS."""
 
+    def __init__(self, allow_fallback: bool = True) -> None:
+        self.allow_fallback = allow_fallback
+
     def _synth_chunk_sync(self, text: str, voice_type: str, out_mp3: Path) -> bool:
         from capcut_tts_api import CapCutClient
         client = CapCutClient(timeout=25)
-        res = client.generate_speech(texts=text, voice=voice_type, timeout=28.0)
+        res = client.generate_speech(texts=text, voice=voice_type, poll_interval=1.5, timeout=28.0)
         client.download_tts_audio(res, out_mp3)
         return out_mp3.exists() and out_mp3.stat().st_size > 200
 
@@ -921,9 +966,18 @@ class CapCutTTSProvider:
             _save_tts_cache(ck, res)
             return res
         except Exception:
+            if not self.allow_fallback:
+                raise
             if _is_vieneu_available():
-                return await VieNeuTTSProvider().synthesize(clean_text, persona, out_path, trim_silence=trim_silence)
-            return await EdgeTTSProvider().synthesize(clean_text, persona, out_path, trim_silence=trim_silence)
+                try:
+                    return await VieNeuTTSProvider(allow_fallback=False).synthesize(
+                        clean_text, persona, out_path, trim_silence=trim_silence
+                    )
+                except Exception:
+                    pass
+            return await EdgeTTSProvider(allow_fallback=False).synthesize(
+                clean_text, persona, out_path, trim_silence=trim_silence
+            )
         finally:
             for wp in tmp_wavs:
                 if wp.exists() and wp != out_path:
@@ -984,9 +1038,9 @@ async def synthesize_batch_specs(
             pct = 28 + int(22 * done / total)
             progress_cb(pct, f"Đang tạo giọng đọc ({done}/{total}){extra}...")
 
-    # CapCut Neural TTS: 4-way concurrent synthesis (~5-8s for 15 scenes!) with instant offline VieNeu fallback
+    # CapCut Neural TTS: 2-way polite concurrency (avoids ret=3100 rate limit) with instant offline VieNeu/Edge fallback
     if isinstance(provider, CapCutTTSProvider):
-        sem = asyncio.Semaphore(4)
+        sem = asyncio.Semaphore(2)
 
         async def _run_cc(spec):
             nonlocal done
@@ -1192,15 +1246,18 @@ async def synthesize_batch_specs(
                             if consec_fail >= 2:
                                 edge_blocked = True
 
-    # 3. Fallback for any scenes Edge blocked: prefer VieNeu 48kHz neural voice (NEVER degrade to Google if VieNeu is installed!)
+    # 3. Fallback for any scenes Edge blocked: prefer VieNeu 48kHz neural voice, then CapCut / Google if VieNeu fails
     if remaining:
         used_fallback = True
         if _is_vieneu_available():
-            vn_provider = VieNeuTTSProvider()
+            vn_provider = VieNeuTTSProvider(allow_fallback=False)
             for spec in remaining:
                 _, key, out_p, txt, vid = spec
                 persona = VOICE_PERSONAS.get(vid) or VOICE_PERSONAS["nu_tre"]
-                res_obj = await vn_provider.synthesize(txt.strip(), persona, out_p, trim_silence=trim_silence)
+                try:
+                    res_obj = await vn_provider.synthesize(txt.strip(), persona, out_p, trim_silence=trim_silence)
+                except Exception:
+                    res_obj = await _synthesize_google_tts_fallback(txt.strip(), persona, out_p, trim_silence=trim_silence)
                 results[key] = res_obj
                 done += 1
                 _tick(" (VieNeu 48kHz)")
