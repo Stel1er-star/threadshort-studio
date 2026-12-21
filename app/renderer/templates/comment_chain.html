@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: transparent;
+    font-family: "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  {% set is_dark = (theme == 'dark' or platform == 'tiktok') %}
+  .card {
+    width: 472px;
+    border-radius: 18px;
+    padding: 14px 16px 15px;
+    border: 1px solid {{ 'rgba(255,255,255,0.14)' if is_dark else 'rgba(0,0,0,0.09)' }};
+    background: {{ '#16161a' if is_dark else '#ffffff' }};
+    color: {{ '#f4f4f5' if is_dark else '#050505' }};
+    box-shadow: 0 18px 42px rgba(0,0,0,{{ '0.56' if is_dark else '0.26' }});
+  }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: {{ '#d4d4d8' if is_dark else '#65676b' }};
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid {{ 'rgba(255,255,255,0.08)' if is_dark else 'rgba(0,0,0,0.07)' }};
+  }
+  .plat-pill {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: {{ 'rgba(255,255,255,0.09)' if is_dark else '#f0f2f5' }};
+    color: {{ '#e4e4e7' if is_dark else '#1877f2' }};
+  }
+  .chain-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .cmt-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    position: relative;
+  }
+  .cmt-row.is-reply {
+    margin-left: 34px;
+    padding-left: 10px;
+    border-left: 2px solid {{ 'rgba(255,255,255,0.16)' if is_dark else '#d8dadf' }};
+  }
+  /* Authentic Threads nested-reply visual style (matches real Threads vertical line + Tác giả badge) */
+  .card.plat-threads {
+    border-radius: 20px;
+    padding: 15px 18px 16px;
+  }
+  .card.plat-threads .top-bar {
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .card.plat-threads .chain-list {
+    gap: 0;
+  }
+  .card.plat-threads .cmt-row {
+    align-items: stretch;
+    gap: 11px;
+    padding-bottom: 12px;
+  }
+  .card.plat-threads .cmt-row:last-child {
+    padding-bottom: 0;
+  }
+  .card.plat-threads .cmt-row.is-reply {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+  }
+  .card.plat-threads .avt-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 36px;
+  }
+  .card.plat-threads .thread-line {
+    width: 2px;
+    flex: 1;
+    min-height: 22px;
+    margin-top: 6px;
+    border-radius: 2px;
+    background: {{ 'rgba(255,255,255,0.18)' if is_dark else '#d4d4d8' }};
+  }
+  .card.plat-threads .bubble {
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+  }
+  .card.plat-threads .cmt-row.is-twist .bubble {
+    background: {{ 'rgba(239,68,68,0.12)' if is_dark else '#fff1f2' }};
+    border: 1.5px solid rgba(239,68,68,0.55);
+    border-radius: 12px;
+    padding: 8px 11px;
+  }
+  .card.plat-threads .author-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+  .card.plat-threads .author-ts {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: {{ '#a1a1aa' if is_dark else '#71717a' }};
+  }
+  .card.plat-threads .author-tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: {{ '#a1a1aa' if is_dark else '#71717a' }};
+  }
+  .card.plat-threads .body {
+    font-size: 16px;
+    line-height: 1.44;
+  }
+  .card.plat-threads .meta-line {
+    padding-left: 0;
+    margin-top: 7px;
+    gap: 14px;
+    font-size: 12.5px;
+  }
+  .card.plat-threads .react-pill {
+    margin-left: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+    color: {{ '#d4d4d8' if is_dark else '#52525b' }};
+  }
+  .avt {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .cmt-row.is-reply .avt {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+  }
+  .cmt-col { flex: 1; min-width: 0; }
+  .bubble {
+    background: {{ 'rgba(255,255,255,0.06)' if is_dark else '#f0f2f5' }};
+    border-radius: 15px;
+    padding: 9px 13px;
+    position: relative;
+  }
+  .cmt-row.is-twist .bubble {
+    border: 1.5px solid rgba(239,68,68,0.68);
+    background: {{ 'rgba(239,68,68,0.13)' if is_dark else '#fff1f2' }};
+  }
+  .author {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 2px;
+    color: {{ '#ffffff' if is_dark else '#050505' }};
+  }
+  .body {
+    font-size: 15.5px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .mention {
+    color: {{ '#60a5fa' if is_dark else '#1877f2' }};
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .cmt-imgs {
+    margin-top: 8px;
+    display: grid;
+    gap: 6px;
+    grid-template-columns: 1fr;
+  }
+  .cmt-imgs img {
+    width: 100%;
+    max-height: 250px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: {{ '#09090b' if is_dark else '#e4e6eb' }};
+  }
+  .meta-line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: {{ '#a1a1aa' if is_dark else '#65676b' }};
+    margin-top: 4px;
+    padding-left: 8px;
+  }
+  .react-pill {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: {{ 'rgba(255,255,255,0.08)' if is_dark else '#ffffff' }};
+    box-shadow: 0 1px 4px rgba(0,0,0,0.16);
+    font-size: 12px;
+    color: {{ '#f4f4f5' if is_dark else '#4b5563' }};
+  }
+{{ privacy_css|safe }}
+</style>
+</head>
+<body>
+  <div class="card plat-{{ platform }}" id="card-root">
+    <div class="top-bar">
+      <span>
+        {% if platform == 'facebook' %}Bình luận liên quan nhất ▾
+        {% elif platform == 'youtube' %}Bình luận hàng đầu ▾
+        {% elif platform == 'tiktok' %}Bình luận
+        {% else %}🧵 Bình luận & Phản hồi
+        {% endif %}
+      </span>
+      <span class="plat-pill">
+        {% if platform == 'facebook' %}Facebook
+        {% elif platform == 'youtube' %}YouTube
+        {% elif platform == 'tiktok' %}TikTok
+        {% else %}@ Threads
+        {% endif %}
+      </span>
+    </div>
+
+    <div class="chain-list">
+      {% for item in visible_items %}
+      <div class="cmt-row {{ 'is-reply' if item.is_reply else '' }} {{ 'is-twist' if item.is_twist and loop.last else '' }}">
+        {% if platform == 'threads' %}
+        <div class="avt-col">
+          {% if item.avatar_src %}
+            <img class="avt {% if item.avatar_blur %}avatar-blur{% endif %}" src="{{ item.avatar_src }}" />
+          {% else %}
+            <div class="avt {% if item.avatar_blur %}avatar-blur{% endif %}">{% if item.avatar_anon %}👤{% else %}{{ item.author[:1]|upper }}{% endif %}</div>
+          {% endif %}
+          {% if not loop.last %}
+            <div class="thread-line"></div>
+          {% endif %}
+        </div>
+        {% else %}
+          {% if item.avatar_src %}
+            <img class="avt {% if item.avatar_blur %}avatar-blur{% endif %}" src="{{ item.avatar_src }}" />
+          {% else %}
+            <div class="avt {% if item.avatar_blur %}avatar-blur{% endif %}">{% if item.avatar_anon %}👤{% else %}{{ item.author[:1]|upper }}{% endif %}</div>
+          {% endif %}
+        {% endif %}
+        <div class="cmt-col">
+          <div class="bubble">
+            {% if platform == 'threads' %}
+            <div class="author-line">
+              <span class="author"><span class="{% if item.author_blur %}author-blur{% endif %}">{{ item.author }}</span></span>
+              <span class="author-ts">{{ item.timestamp }}</span>
+              {% if item.is_author %}<span class="author-tag">· Tác giả</span>{% endif %}
+            </div>
+            {% else %}
+            <div class="author"><span class="{% if item.author_blur %}author-blur{% endif %}">{{ item.author }}</span></div>
+            {% endif %}
+            {% if item.text %}
+            <div class="body">{% if item.reply_to and platform != 'threads' %}<span class="mention {% if item.reply_blur %}name-blur{% endif %}">{{ item.reply_to }}</span>{% endif %}{{ item.text }}</div>
+            {% endif %}
+            {% if item.images %}
+            <div class="cmt-imgs">
+              {% for img in item.images %}
+              <img src="{{ img }}" />
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          <div class="meta-line">
+            {% if platform == 'threads' %}
+              {% if item.likes and item.likes != '0' %}<span class="react-pill">♥ {{ item.likes }}</span>{% else %}<span>♥</span>{% endif %}
+              <span>💬</span>
+              <span>🔁</span>
+              <span>➤</span>
+            {% else %}
+              <span>{{ item.timestamp }}</span>
+              <span>{% if platform == 'youtube' %}👍{% else %}Thích{% endif %}</span>
+              <span>Phản hồi</span>
+              {% if item.likes and item.likes != '0' %}
+              <span class="react-pill">❤️ {{ item.likes }}</span>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</body>
+</html>

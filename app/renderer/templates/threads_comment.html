@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: transparent;
+    font-family: "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .card {
+    width: 470px;
+    border-radius: 18px;
+    padding: 15px 18px 14px;
+    border: 1px solid {{ 'rgba(255,255,255,0.14)' if theme == 'dark' else 'rgba(0,0,0,0.09)' }};
+    background: {{ '#18181b' if theme == 'dark' else '#ffffff' }};
+    color: {{ '#f4f4f5' if theme == 'dark' else '#0f1419' }};
+    box-shadow: 0 16px 38px rgba(0,0,0,{{ '0.52' if theme == 'dark' else '0.24' }});
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .author-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .author-name {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .time {
+    font-size: 13px;
+    color: {{ '#a1a1aa' if theme == 'dark' else '#71717a' }};
+    margin-left: 6px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: {{ 'rgba(255,255,255,0.08)' if theme == 'dark' else 'rgba(0,0,0,0.06)' }};
+    color: {{ '#d4d4d8' if theme == 'dark' else '#3f3f46' }};
+  }
+  .body-text {
+    font-size: 17px;
+    line-height: 1.44;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 12px;
+  }
+  .images-grid {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 12px;
+    grid-template-columns: {{ '1fr' if images|length == 1 else '1fr 1fr' }};
+  }
+  .images-grid img {
+    width: 100%;
+    max-height: {{ '360px' if images|length == 1 else '195px' }};
+    object-fit: {{ 'contain' if images|length == 1 else 'cover' }};
+    background: {{ '#0f0f12' if theme == 'dark' else '#f4f4f5' }};
+    border-radius: 12px;
+    border: 1px solid {{ 'rgba(255,255,255,0.1)' if theme == 'dark' else 'rgba(0,0,0,0.06)' }};
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 13px;
+    color: {{ '#a1a1aa' if theme == 'dark' else '#52525b' }};
+  }
+  .heart { color: #ef4444; }
+{{ privacy_css|safe }}
+</style>
+</head>
+<body>
+  <div class="card" id="card-root">
+    <div class="header">
+      <div class="author-row">
+        {% if avatar_src %}
+          <img class="avatar {% if avatar_blur %}avatar-blur{% endif %}" src="{{ avatar_src }}" />
+        {% else %}
+          <div class="avatar {% if avatar_blur %}avatar-blur{% endif %}">{% if avatar_anon %}👤{% else %}{{ author[:1]|upper }}{% endif %}</div>
+        {% endif %}
+        <div>
+          <span class="author-name {% if author_blur %}author-blur{% endif %}">{{ author }}</span>
+          <span class="time">{{ timestamp }}</span>
+        </div>
+      </div>
+      <span class="badge">@</span>
+    </div>
+    {% if display_text %}
+    <div class="body-text">{{ display_text }}</div>
+    {% endif %}
+    {% if images %}
+    <div class="images-grid">
+      {% for img in images %}
+      <img src="{{ img }}" />
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="actions">
+      <span><span class="heart">♥</span> {{ likes }}</span>
+      <span>💬 {{ replies }}</span>
+      <span>🔁 {{ reposts }}</span>
+      <span>➤ {{ shares }}</span>
+    </div>
+  </div>
+</body>
+</html>

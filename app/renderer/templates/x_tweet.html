@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: transparent;
+    font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .card {
+    width: 470px;
+    border-radius: 18px;
+    padding: 18px 20px 16px;
+    border: 1px solid {{ '#2f3336' if theme == 'dark' else '#eff3f4' }};
+    background: {{ '#000000' if theme == 'dark' else '#ffffff' }};
+    color: {{ '#e7e9ea' if theme == 'dark' else '#0f1419' }};
+    box-shadow: 0 20px 46px rgba(0,0,0,0.55);
+  }
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .user-wrap {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: linear-gradient(135deg, #1d9bf0, #0ea5e9);
+    color: #fff;
+    font-weight: 800;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .name-line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .verified {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #1d9bf0;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+  }
+  .handle {
+    font-size: 14px;
+    color: {{ '#71767b' if theme == 'dark' else '#536471' }};
+  }
+  .x-logo {
+    font-size: 20px;
+    font-weight: 900;
+    opacity: 0.9;
+  }
+  .tweet-text {
+    font-size: 19px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 12px;
+  }
+  .tap-translate {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d9bf0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(29, 155, 240, 0.14);
+    border: 1.5px solid rgba(29, 155, 240, 0.65);
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .cursor-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    border: 2px solid #1d9bf0;
+    box-shadow: 0 0 0 5px rgba(29, 155, 240, 0.32);
+  }
+  .grok-tag {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d9bf0;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .orig-small {
+    font-size: 13px;
+    color: {{ '#71767b' if theme == 'dark' else '#536471' }};
+    margin-bottom: 10px;
+    padding-left: 10px;
+    border-left: 2px solid {{ '#2f3336' if theme == 'dark' else '#cfd9de' }};
+  }
+  .meta-line {
+    font-size: 13px;
+    color: {{ '#71767b' if theme == 'dark' else '#536471' }};
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid {{ '#2f3336' if theme == 'dark' else '#eff3f4' }};
+  }
+  .metrics {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: {{ '#71767b' if theme == 'dark' else '#536471' }};
+  }
+{{ privacy_css|safe }}
+</style>
+</head>
+<body>
+  <div class="card" id="card-root">
+    <div class="top-row">
+      <div class="user-wrap">
+        {% if avatar_src %}
+          <img class="avatar {% if avatar_blur %}avatar-blur{% endif %}" src="{{ avatar_src }}" />
+        {% else %}
+          <div class="avatar {% if avatar_blur %}avatar-blur{% endif %}">{% if avatar_anon %}👤{% else %}{{ x.display_name[:1]|upper }}{% endif %}</div>
+        {% endif %}
+        <div>
+          <div class="name-line">
+            <span class="{% if author_blur %}author-blur{% endif %}">{{ x.display_name }}</span>
+            {% if x.verified %}<span class="verified">✓</span>{% endif %}
+          </div>
+          <div class="handle {% if author_blur %}author-blur{% endif %}">{{ x.handle }}</div>
+        </div>
+      </div>
+      <div class="x-logo">𝕏</div>
+    </div>
+
+    {% if stage == 'original' %}
+      <div class="tweet-text">{{ x.original_text }}</div>
+      <div class="tap-translate">
+        <span>🌐 {{ x.tap_label }}</span>
+        <span class="cursor-dot"></span>
+      </div>
+    {% else %}
+      <div class="grok-tag">
+        <span>✦</span>
+        <span>{{ x.translate_label }}</span>
+      </div>
+      <div class="tweet-text">{{ x.translated_text }}</div>
+      <div class="orig-small">{{ x.original_text }}</div>
+    {% endif %}
+
+    <div class="meta-line">{{ x.timestamp }} · Views 1.4M</div>
+    <div class="metrics">
+      <span>💬 {{ x.replies }}</span>
+      <span>🔁 {{ x.reposts }}</span>
+      <span style="color:#f91880;">♥ {{ x.likes }}</span>
+      <span>🔖 1.9K</span>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+====================================================================
+   THREADSHORT STUDIO - TOOL SAN BAI & TU DONG EDIT VIDEO 9:16
+====================================================================
+
+1. YEU CAU MAY TINH
+- Windows 10 / 11 (co ket noi mang)
+- Co san Google Chrome hoac Microsoft Edge (mac dinh Windows da co)
+- Python 3.10 - 3.12 va FFmpeg (file CAI_DAT_LAN_DAU.bat se tu kiem tra & cai giup ban)
+
+2. HUONG DAN CAI DAT (CHI CAN LAM 1 LAN DAU TIEN)
+- Buoc 1: Giai nen toan bo file ZIP nay ra 1 thu muc rieng (VD: D:\ThreadShort_Studio).
+          Khong chay truc tiep ben trong file ZIP!
+- Buoc 2: Bam dup file "CAI_DAT_LAN_DAU.bat" va cho 1-2 phut de tu dong cai thu vien.
+- Buoc 3: Cai xong, moi lan muon dung chi can bam dup file "MO_STUDIO.bat".
+          Trinh duyet se tu mo trang: http://127.0.0.1:8787
+          (Luu y: Giu cua so den chay ngam khi dang su dung tool).
+
+3. DANG NHAP THREADS / FACEBOOK / X (KHUYEN DUNG)
+- Vao tab "Cai dat" -> bam "Dang nhap Threads" (hoac Facebook / X).
+- Dang nhap tai khoan cua ban tren cua so Chrome mo ra -> sau do DONG han cua so Chrome do lai.
+- Phien dang nhap duoc luu rieng tren may cua ban (trong thu muc data\chrome_profile),
+  giup cao full comment, san bang tin For You va dan link rieng khong bi chan.
+
+4. QUY TRINH LAM VIDEO SIEU NHANH
+- Tab "San bai hot":
+  + Chon nhanh ngach hot ("Topic Trieu View / Ke Chuyen", "Rage Bait / Tranh Cai",
+    "Hai Nham / Vo Tri", "YouTube / Facebook Phan Dame"...) hoac bam chip Trend nhanh -> "Quet bai moi".
+  + Bam "Keo cmt" -> mo khung "Chon & duyet binh luan", tich dung cac comment man nhat
+    (co nut gat "Tu noi lai" cho chu de nhay cam) -> bam "Dung video".
+- Hoac dan link rieng:
+  + Vao tab "Dung video" -> dan link bai Threads / YouTube / Facebook / X vao o tren cung -> "Lay bai".
+- Chinh sua & Xuat video 9:16:
+  + Chon Form video ("Secret Diary Xep Chong + Meme", "Phan Dame / Plot Twist", "Threads Hai Huoc"...).
+  + Chon Video Nen 9:16 truc quan, them "Hook 2s dau" (+ nut Goi y), doi thu tu canh (len/xuong),
+    bam icon Loa de nghe thu giong tung canh, bam "Dich viet tat TTS" / "Lach tu nhay cam".
+  + Bam "Xuat Video MP4" -> Video va Anh bia Cover 9:16 tu dong luu trong thu muc "output\".
+
+5. MO RONG KHO TU LIEU (MEME, NEN, NHAC NEN)
+- Vao tab "Kho tu lieu":
+  + Bam "Tao nen rieng" de tao nen Gradient, bien anh/video thanh 9:16, cat YouTube/TikTok hoac quay Web 3D.
+  + Bam "Cat Meme / BGM" de dan link TikTok/YouTube hoac file may cat doan 1.5-3s lam Meme/Nhac nen.
+- Vao tab "Cai dat":
+  + Tuy chinh tu dien "Noi lai tu nhay cam" va "Tu viet tat TTS".
+  + Co the gan them API Key (Gemini TTS / ElevenLabs / OpenAI) neu muon giong doc & AI dao dien cao cap hon.
+
+Chuc ban lam video trieu view!

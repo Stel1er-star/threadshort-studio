@@ -1,0 +1,1013 @@
+[
+  {
+    "id": "huh_cat_real",
+    "name": "Mèo Huh?! (Phông xanh thật)",
+    "file": "memes/cutaway/huh_cat_real.mp4",
+    "type": "greenscreen",
+    "placement": "during",
+    "intent_tags": [
+      "shock",
+      "confused",
+      "absurd",
+      "what",
+      "ngac_nhien",
+      "vo_tri",
+      "kho_hieu",
+      "bat_on"
+    ],
+    "context_examples": [
+      "Ủa gì vậy",
+      "tóc bết hay bị sét đánh",
+      "bị ngáo à",
+      "translated from chinese absurd"
+    ],
+    "default_sfx": "huh",
+    "duration_sec": 1.5,
+    "greenscreen_color": "0x00B246",
+    "greenscreen_similarity": 0.25,
+    "greenscreen_blend": 0.12,
+    "scale_width": 560
+  },
+  {
+    "id": "cat_eating_stare_real",
+    "name": "Mèo Cam Ăn Hạt Nhìn Chằm Chằm",
+    "file": "memes/cutaway/cat_eating_stare_real.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "sus",
+      "dirty",
+      "flirt",
+      "dam",
+      "nghi_ngo",
+      "ca_khia",
+      "pick_me"
+    ],
+    "context_examples": [
+      "mặt 10đ vú 1000đ",
+      "dư thừa năng lượng",
+      "khá dâm"
+    ],
+    "default_sfx": "vine_boom",
+    "duration_sec": 1.8,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 660
+  },
+  {
+    "id": "ok_guy_real",
+    "name": "Anh Da Đen Cười Okay",
+    "file": "memes/cutaway/ok_guy_real.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "smooth",
+      "agree",
+      "10d",
+      "chuan",
+      "chinh_xac",
+      "duyet"
+    ],
+    "context_examples": [
+      "chấm điểm",
+      "10 điểm nhan sắc",
+      "thật ra học hết rồi"
+    ],
+    "default_sfx": "ding",
+    "duration_sec": 1.6,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 660
+  },
+  {
+    "id": "shocked_cat_real",
+    "name": "Mèo Sốc Chấn Động (Vine Boom)",
+    "file": "memes/cutaway/shocked_cat_real.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "unhinged",
+      "crazy",
+      "chan_dong",
+      "grok",
+      "insane",
+      "mind_blown"
+    ],
+    "context_examples": [
+      "Translated from Chinese by Grok",
+      "văn thơ bất ổn",
+      "đoạn cuối chấn động"
+    ],
+    "default_sfx": "vine_boom",
+    "duration_sec": 1.6,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 660
+  },
+  {
+    "id": "explosion_gs_real",
+    "name": "Nổ Tung Màn Hình (Phông xanh thật)",
+    "file": "memes/greenscreen/explosion_gs_real.mp4",
+    "type": "greenscreen",
+    "placement": "during",
+    "intent_tags": [
+      "twist",
+      "breakup",
+      "savage",
+      "chia_tay",
+      "toang",
+      "khet",
+      "drama"
+    ],
+    "context_examples": [
+      "mình chia tay nha em",
+      "kết quả của phép chia",
+      "plot twist"
+    ],
+    "default_sfx": "explosion",
+    "duration_sec": 1.8,
+    "greenscreen_color": "0x4FE100",
+    "greenscreen_similarity": 0.3,
+    "greenscreen_blend": 0.12,
+    "scale_width": 640
+  },
+  {
+    "id": "shrug_cat_gs_real",
+    "name": "Mèo Nhún Vai Bất Lực (Phông xanh thật)",
+    "file": "memes/greenscreen/shrug_cat_gs_real.mp4",
+    "type": "greenscreen",
+    "placement": "during",
+    "intent_tags": [
+      "relatable",
+      "shrug",
+      "bat_luc",
+      "diff",
+      "khac_biet",
+      "chiu"
+    ],
+    "context_examples": [
+      "nói chung khá khác biệt",
+      "không biết nữa",
+      "hết nói nổi"
+    ],
+    "default_sfx": "pop",
+    "duration_sec": 2.2,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.24,
+    "greenscreen_blend": 0.1,
+    "scale_width": 520
+  },
+  {
+    "id": "laugh_cat_gs_real",
+    "name": "Mèo Cười Cà Khịa (Phông xanh thật)",
+    "file": "memes/greenscreen/laugh_cat_gs_real.mp4",
+    "type": "greenscreen",
+    "placement": "during",
+    "intent_tags": [
+      "laugh",
+      "funny",
+      "roast",
+      "buon_cuoi",
+      "hai_huoc",
+      "sunsilk",
+      "haha"
+    ],
+    "context_examples": [
+      "mượt hơn sunsilk",
+      "buồn cười thật",
+      "câu này cũ rồi"
+    ],
+    "default_sfx": "laugh",
+    "duration_sec": 2.2,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.24,
+    "greenscreen_blend": 0.1,
+    "scale_width": 520
+  },
+  {
+    "id": "shocked_guy_real",
+    "name": "Thanh Niên Sốc Ngã Ngửa",
+    "file": "memes/cutaway/shocked_guy_real.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "shock",
+      "twist",
+      "chan_dong",
+      "savage",
+      "dien",
+      "unhinged",
+      "wtf"
+    ],
+    "context_examples": [
+      "mày bị điên à",
+      "sốc ngang",
+      "không tin nổi"
+    ],
+    "default_sfx": "vine_boom",
+    "duration_sec": 1.6,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "side_eye_dog_real",
+    "name": "Chó Lườm Khinh Bỉ (Side Eye)",
+    "file": "memes/cutaway/side_eye_dog_real.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "sus",
+      "roast",
+      "ca_khia",
+      "nghi_ngo",
+      "nham",
+      "ao",
+      "xam",
+      "dirty"
+    ],
+    "context_examples": [
+      "cà khịa",
+      "nói xạo",
+      "ánh mắt phán xét"
+    ],
+    "default_sfx": "bruh",
+    "duration_sec": 1.6,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "crying_cat_real",
+    "name": "Mèo Khóc Thét Đau Khổ",
+    "file": "memes/cutaway/crying_cat_real.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "sad",
+      "pain",
+      "kho",
+      "bat_luc",
+      "khoc",
+      "que",
+      "toang",
+      "relatable"
+    ],
+    "context_examples": [
+      "đau đớn",
+      "khổ quá",
+      "bất lực thật sự"
+    ],
+    "default_sfx": "bruh",
+    "duration_sec": 1.6,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "happy_cat_real",
+    "name": "Mèo Nhảy Múa Vui Sướng",
+    "file": "memes/cutaway/happy_cat_real.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "happy",
+      "win",
+      "chuan",
+      "smooth",
+      "hoc_bong",
+      "vui",
+      "ngot"
+    ],
+    "context_examples": [
+      "trúng số",
+      "xin được học bổng",
+      "đỉnh nóc"
+    ],
+    "default_sfx": "anime_wow",
+    "duration_sec": 1.6,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "cat_vibing_real",
+    "name": "Mèo Lắc Đầu Theo Nhạc (Vibing)",
+    "file": "memes/cutaway/cat_vibing_real.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "funny",
+      "chill",
+      "vibe",
+      "laugh",
+      "hai_huoc",
+      "cuoi",
+      "rizz"
+    ],
+    "context_examples": [
+      "hài hước",
+      "nghe cuốn",
+      "câu này mượt"
+    ],
+    "default_sfx": "rizz",
+    "duration_sec": 1.6,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "anime_reaction_real",
+    "name": "Anime Ngơ Ngác Bật Ngửa",
+    "file": "memes/cutaway/anime_reaction_real.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "confused",
+      "absurd",
+      "vo_tri",
+      "kho_hieu",
+      "ngac_nhien",
+      "lua"
+    ],
+    "context_examples": [
+      "cái gì vậy",
+      "không hiểu kiểu gì",
+      "vô tri"
+    ],
+    "default_sfx": "anime_wow",
+    "duration_sec": 1.6,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "emotional_damage_meme",
+    "name": "Emotional Damage (Steven He)",
+    "file": "memes/cutaway/emotional_damage_meme.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "roast",
+      "savage",
+      "pain",
+      "ca_khia",
+      "dau",
+      "be_mat",
+      "que",
+      "phat_ngon"
+    ],
+    "context_examples": [
+      "đau điếng",
+      "phản dame cực gắt",
+      "bị phũ không thương tiếc"
+    ],
+    "default_sfx": "emotional_damage",
+    "duration_sec": 2.4,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "sad_hamster_violin",
+    "name": "Chuột Hamster Rưng Rưng + Violin",
+    "file": "memes/cutaway/sad_hamster_violin.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "sad",
+      "poor",
+      "lonely",
+      "ngheo",
+      "het_tien",
+      "toi_nghiep",
+      "co_don",
+      "e"
+    ],
+    "context_examples": [
+      "cuối tháng hết tiền",
+      "ế lâu năm",
+      "tội nghiệp quá"
+    ],
+    "default_sfx": "sad_violin",
+    "duration_sec": 2.4,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "oiia_cat_spin",
+    "name": "Mèo OIIA Xoay Vòng Vô Tri",
+    "file": "memes/cutaway/oiia_cat_spin.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "vo_tri",
+      "absurd",
+      "funny",
+      "ngao",
+      "nhay_so",
+      "hai_nham",
+      "random"
+    ],
+    "context_examples": [
+      "vô tri thật sự",
+      "não nhảy số",
+      "hài nhảm"
+    ],
+    "default_sfx": "pop",
+    "duration_sec": 2.2,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "pedro_raccoon_dance",
+    "name": "Gấu Mèo Pedro Nhảy Xoay Tròn",
+    "file": "memes/cutaway/pedro_raccoon_dance.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "happy",
+      "dance",
+      "party",
+      "vui",
+      "quay",
+      "thang_lon",
+      "flex",
+      "chill"
+    ],
+    "context_examples": [
+      "được nghỉ làm",
+      "lương về",
+      "vui quá trời"
+    ],
+    "default_sfx": "pop",
+    "duration_sec": 2.4,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "fbi_open_up_meme",
+    "name": "FBI Đạp Cửa Xông Vào",
+    "file": "memes/cutaway/fbi_open_up_meme.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "sus",
+      "illegal",
+      "18+",
+      "nhay_cam",
+      "di_tu",
+      "cong_an",
+      "nguy_hiem",
+      "dam"
+    ],
+    "context_examples": [
+      "phát ngôn nguy hiểm",
+      "alo công an",
+      "hơi nhạy cảm"
+    ],
+    "default_sfx": "fbi_open_up",
+    "duration_sec": 2.4,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "coffin_dance_meme",
+    "name": "Đội Khiêng Quan Tài (Coffin Dance)",
+    "file": "memes/cutaway/coffin_dance_meme.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "toang",
+      "rip",
+      "dead",
+      "het_cuu",
+      "chet_chac",
+      "dang_xuat",
+      "lieu"
+    ],
+    "context_examples": [
+      "toang thật rồi",
+      "hết cứu",
+      "chuẩn bị đăng xuất"
+    ],
+    "default_sfx": "gta_wasted",
+    "duration_sec": 2.4,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "doge_bonk_horny",
+    "name": "Chó Cheems Đập Chày Bonk!",
+    "file": "memes/cutaway/doge_bonk_horny.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "bonk",
+      "dirty",
+      "flirt",
+      "dam",
+      "ao_tuong",
+      "tha_thinh",
+      "tinh_lai"
+    ],
+    "context_examples": [
+      "tỉnh lại đi bro",
+      "ảo tưởng sức mạnh",
+      "hơi dâm"
+    ],
+    "default_sfx": "bonk",
+    "duration_sec": 1.8,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "gigachad_sigma",
+    "name": "GigaChad Đỉnh Cao Bản Lĩnh",
+    "file": "memes/cutaway/gigachad_sigma.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "chad",
+      "sigma",
+      "cool",
+      "ngau",
+      "chat",
+      "ban_linh",
+      "phan_dame",
+      "boss"
+    ],
+    "context_examples": [
+      "phản dame cực chất",
+      "bản lĩnh đàn ông",
+      "ngầu lòi"
+    ],
+    "default_sfx": "rizz",
+    "duration_sec": 2.0,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "elmo_fire_chaos",
+    "name": "Elmo Đứng Giữa Biển Lửa",
+    "file": "memes/cutaway/elmo_fire_chaos.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "chaos",
+      "drama",
+      "ragebait",
+      "chay",
+      "hon_loan",
+      "tranh_cai",
+      "boc_phot"
+    ],
+    "context_examples": [
+      "drama cháy khét",
+      "gây tranh cãi cực gắt",
+      "biển lửa"
+    ],
+    "default_sfx": "explosion",
+    "duration_sec": 2.0,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "confused_math_lady",
+    "name": "Chị Tính Toán Công Thức Lú Não",
+    "file": "memes/cutaway/confused_math_lady.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "math",
+      "confused",
+      "money",
+      "tinh_toan",
+      "lu_nao",
+      "chia_tien",
+      "50_50",
+      "logic"
+    ],
+    "context_examples": [
+      "chia tiền 50/50",
+      "tính đi tính lại",
+      "lú hết cả não"
+    ],
+    "default_sfx": "error_xp",
+    "duration_sec": 2.0,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "spiderman_pointing",
+    "name": "Hai Spider-Man Chỉ Tay Nhau",
+    "file": "memes/cutaway/spiderman_pointing.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "same",
+      "blame",
+      "hypocrite",
+      "giong_nhau",
+      "do_loi",
+      "noi_nao_up_vung_nay"
+    ],
+    "context_examples": [
+      "hai đứa như nhau",
+      "đổ lỗi cho nhau",
+      "y chang luôn"
+    ],
+    "default_sfx": "record_scratch",
+    "duration_sec": 1.9,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "skeleton_roast_meme",
+    "name": "Bộ Xương Chạy Khịa / Kinh Hoàng",
+    "file": "memes/cutaway/skeleton_roast_meme.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "roast",
+      "dead",
+      "wait",
+      "man",
+      "cho_doi",
+      "gay",
+      "hai_huoc",
+      "skull"
+    ],
+    "context_examples": [
+      "chờ tới lúc hóa xương",
+      "cười xỉu",
+      "mặn quá"
+    ],
+    "default_sfx": "metal_pipe",
+    "duration_sec": 1.9,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "walter_white_falling",
+    "name": "Walter White Ngã Quỵ Sụp Đổ",
+    "file": "memes/cutaway/walter_white_falling.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "collapse",
+      "fail",
+      "heartbreak",
+      "sup_do",
+      "rot_mon",
+      "mat_viec",
+      "chia_tay",
+      "toang"
+    ],
+    "context_examples": [
+      "sụp đổ hoàn toàn",
+      "rớt môn",
+      "mất hết tất cả"
+    ],
+    "default_sfx": "gta_wasted",
+    "duration_sec": 2.1,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "ishowspeed_shocked",
+    "name": "IShowSpeed Trợn Mắt Không Tin Nổi",
+    "file": "memes/cutaway/ishowspeed_shocked.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "shock",
+      "wtf",
+      "insane",
+      "soc",
+      "khong_tin_noi",
+      "ngo_ngang",
+      "bat_ngo"
+    ],
+    "context_examples": [
+      "cái quái gì vậy",
+      "không thể tin nổi",
+      "sốc ngang"
+    ],
+    "default_sfx": "vine_boom",
+    "duration_sec": 1.8,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "khaby_lame_hands",
+    "name": "Khaby Lame Xòe Tay Đơn Giản Thôi",
+    "file": "memes/cutaway/khaby_lame_hands.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "obvious",
+      "simple",
+      "smart",
+      "don_gian",
+      "hien_nhien",
+      "can_loi",
+      "chuan"
+    ],
+    "context_examples": [
+      "đơn giản vậy thôi",
+      "hiển nhiên quá rồi",
+      "cần gì phức tạp"
+    ],
+    "default_sfx": "rimshot",
+    "duration_sec": 2.0,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "mr_bean_waiting",
+    "name": "Mr. Bean Nhìn Đồng Hồ Chờ Đợi",
+    "file": "memes/cutaway/mr_bean_waiting.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "wait",
+      "boring",
+      "late",
+      "cho_doi",
+      "tre_gio",
+      "lau",
+      "luong_chua_ve"
+    ],
+    "context_examples": [
+      "chờ dài cổ",
+      "lương chưa về",
+      "trễ hẹn"
+    ],
+    "default_sfx": "crickets",
+    "duration_sec": 2.0,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "clown_makeup_meme",
+    "name": "Tự Hóa Trang Thành Chú Hề",
+    "file": "memes/cutaway/clown_makeup_meme.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "clown",
+      "simp",
+      "fool",
+      "chu_he",
+      "tu_huy",
+      "bi_lua",
+      "ngu_ngo",
+      "ao_tuong"
+    ],
+    "context_examples": [
+      "thằng hề là tôi",
+      "tự hủy cực mạnh",
+      "tin người quá"
+    ],
+    "default_sfx": "cartoon_slip",
+    "duration_sec": 2.0,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "money_rain_flex",
+    "name": "Tung Tiền Như Mưa (Flex Giàu)",
+    "file": "memes/cutaway/money_rain_flex.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "money",
+      "rich",
+      "salary",
+      "flex",
+      "tien",
+      "giau",
+      "luong",
+      "dai_gia",
+      "hang_hieu"
+    ],
+    "context_examples": [
+      "lương trăm triệu",
+      "flex nhẹ",
+      "đại gia",
+      "hàng hiệu"
+    ],
+    "default_sfx": "cash_register",
+    "duration_sec": 2.0,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "facepalm_picard",
+    "name": "Ôm Mặt Bất Lực (Facepalm)",
+    "file": "memes/cutaway/facepalm_picard.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "facepalm",
+      "fail",
+      "cringe",
+      "bat_luc",
+      "chan",
+      "ngu_ngoc",
+      "botay"
+    ],
+    "context_examples": [
+      "bó tay chấm com",
+      "chán chẳng buồn nói",
+      "sai lầm ngớ ngẩn"
+    ],
+    "default_sfx": "bruh",
+    "duration_sec": 1.9,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "shrek_staring_sus",
+    "name": "Shrek Nhìn Thẳng Phán Xét",
+    "file": "memes/cutaway/shrek_staring_sus.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "judge",
+      "stare",
+      "sus",
+      "phan_xet",
+      "im_lang",
+      "khinh_bi",
+      "xam"
+    ],
+    "context_examples": [
+      "im lặng đánh giá",
+      "ánh mắt phán xét",
+      "nói gì vậy trời"
+    ],
+    "default_sfx": "vine_boom",
+    "duration_sec": 1.9,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "evil_cat_smirk",
+    "name": "Mèo Cười Nhếch Mép Âm Mưu",
+    "file": "memes/cutaway/evil_cat_smirk.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "evil",
+      "scheme",
+      "smirk",
+      "am_muu",
+      "nham_hiem",
+      "ca_khia",
+      "thong_minh"
+    ],
+    "context_examples": [
+      "âm mưu cực đỉnh",
+      "nụ cười nham hiểm",
+      "bẫy thành công"
+    ],
+    "default_sfx": "10_diem",
+    "duration_sec": 1.9,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "spongebob_mocking",
+    "name": "SpongeBob Bĩu Môi Cà Khịa",
+    "file": "memes/cutaway/spongebob_mocking.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "mock",
+      "sarcastic",
+      "roast",
+      "ca_khia",
+      "mia_mai",
+      "xéo_sắc",
+      "pick_me"
+    ],
+    "context_examples": [
+      "mỉa mai cực gắt",
+      "nhại lại lời",
+      "cà khịa nhẹ"
+    ],
+    "default_sfx": "oi_doi_oi",
+    "duration_sec": 1.9,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "cat_typing_fast",
+    "name": "Mèo Gõ Bàn Phím Cực Gắt (Anh Hùng Bàn Phím)",
+    "file": "memes/cutaway/cat_typing_fast.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "typing",
+      "argue",
+      "work",
+      "ban_phim",
+      "chui_nhau",
+      "deadline",
+      "comment",
+      "drama"
+    ],
+    "context_examples": [
+      "vào combat comment",
+      "chạy deadline",
+      "anh hùng bàn phím"
+    ],
+    "default_sfx": "pop",
+    "duration_sec": 1.9,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  },
+  {
+    "id": "dramatic_chipmunk_meme",
+    "name": "Sóc Quay Đầu Sốc Kịch Tính",
+    "file": "memes/cutaway/dramatic_chipmunk_meme.mp4",
+    "type": "cutaway",
+    "placement": "after",
+    "intent_tags": [
+      "twist",
+      "dramatic",
+      "shock",
+      "be_lai",
+      "quay_xe",
+      "bat_ngo",
+      "kich_tinh"
+    ],
+    "context_examples": [
+      "cú quay xe bất ngờ",
+      "plot twist",
+      "sốc kịch tính"
+    ],
+    "default_sfx": "dun_dun_dun",
+    "duration_sec": 2.0,
+    "greenscreen_color": "0x00FF00",
+    "greenscreen_similarity": 0.28,
+    "greenscreen_blend": 0.12,
+    "scale_width": 720
+  }
+]

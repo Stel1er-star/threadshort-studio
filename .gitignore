@@ -1,0 +1,27 @@
+# Python & virtual environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Personal data, browser sessions, API keys, local DB, caches (NEVER commit)
+data/*
+!data/abbreviations.json
+!data/euphemisms.json
+
+# Rendered videos, custom logos, local release zips, temp files
+output/
+release/
+bin/
+assets/logos/*
+!assets/logos/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: transparent;
+    font-family: "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .card {
+    width: 470px;
+    border-radius: 20px;
+    padding: 16px 18px;
+    border: 1px solid {{ 'rgba(255,255,255,0.14)' if theme == 'dark' else 'rgba(0,0,0,0.09)' }};
+    background: {{ '#18181b' if theme == 'dark' else '#ffffff' }};
+    color: {{ '#f4f4f5' if theme == 'dark' else '#0f1419' }};
+    box-shadow: 0 18px 44px rgba(0,0,0,0.42);
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .author-row { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: #fff; font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .author-name { font-weight: 700; font-size: 15px; }
+  .post-caption {
+    font-size: 15px;
+    margin-bottom: 12px;
+    color: {{ '#e4e4e7' if theme == 'dark' else '#27272a' }};
+  }
+  .chat-box {
+    background: #0d0e12;
+    border-radius: 14px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .msg-row {
+    display: flex;
+    width: 100%;
+    transition: all 0.2s;
+  }
+  .msg-row.left { justify-content: flex-start; }
+  .msg-row.right { justify-content: flex-end; }
+  .bubble {
+    max-width: 78%;
+    padding: 9px 13px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.38;
+    color: #ffffff;
+  }
+  .left .bubble {
+    background: #27272f;
+    border-bottom-left-radius: 5px;
+  }
+  .right .bubble {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border-bottom-right-radius: 5px;
+  }
+  .blurred {
+    filter: blur(7px);
+    opacity: 0.45;
+    user-select: none;
+  }
+  .active-msg .bubble {
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.75);
+  }
+{{ privacy_css|safe }}
+</style>
+</head>
+<body>
+  <div class="card" id="card-root">
+    <div class="header">
+      <div class="author-row">
+        <div class="avatar {% if avatar_blur %}avatar-blur{% endif %}">{% if avatar_anon %}👤{% else %}{{ author[:1]|upper }}{% endif %}</div>
+        <span class="author-name {% if author_blur %}author-blur{% endif %}">{{ author }}</span>
+      </div>
+      <span style="font-size:12px;opacity:.6;">Threads DM</span>
+    </div>
+    {% if post_caption %}
+    <div class="post-caption">{{ post_caption }}</div>
+    {% endif %}
+    <div class="chat-box">
+      {% for m in messages %}
+      <div class="msg-row {{ m.sender }} {% if loop.index0 > reveal_idx %}blurred{% elif loop.index0 == reveal_idx %}active-msg{% endif %}">
+        <div class="bubble">{{ m.text }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</body>
+</html>

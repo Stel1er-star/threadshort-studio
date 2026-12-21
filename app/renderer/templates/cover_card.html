@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: transparent;
+    font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+  }
+  #card-root {
+    width: 540px;
+    height: 960px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 46px 34px 72px;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 7, 13, 0.72) 0%,
+      rgba(5, 7, 13, 0.18) 28%,
+      rgba(5, 7, 13, 0.25) 58%,
+      rgba(5, 7, 13, 0.88) 100%
+    );
+  }
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+    text-transform: uppercase;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  }
+  .brand-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f97316, #ec4899);
+  }
+  .brand-logo-img {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid rgba(255,255,255,0.65);
+  }
+  .tag-pill {
+    background: linear-gradient(135deg, #ef4444, #f97316);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 7px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    box-shadow: 0 6px 18px rgba(239, 68, 68, 0.45);
+  }
+  .center-box {
+    background: rgba(9, 11, 18, 0.88);
+    border: 4px solid #facc15;
+    border-radius: 26px;
+    padding: 26px 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), 0 0 36px rgba(250, 204, 21, 0.25);
+    text-align: center;
+  }
+  .center-box.emotional {
+    border-color: #38bdf8;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), 0 0 36px rgba(56, 189, 248, 0.25);
+  }
+  .hook-strip {
+    display: inline-block;
+    background: linear-gradient(135deg, #f97316, #ec4899);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 900;
+    padding: 6px 16px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    letter-spacing: 0.03em;
+  }
+  .center-box.emotional .hook-strip {
+    background: linear-gradient(135deg, #0284c7, #6366f1);
+  }
+  .headline {
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.24;
+    color: #ffffff;
+    text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+    word-break: break-word;
+  }
+  .bottom-cta {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: #fde047;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  }
+</style>
+</head>
+<body>
+  <div id="card-root">
+    <div class="top-row">
+      {% if not hide_brand %}
+        <div class="brand-pill">
+          {% if avatar_src %}
+            <img class="brand-logo-img" src="{{ avatar_src }}" />
+          {% else %}
+            <span class="brand-dot"></span>
+          {% endif %}
+          {% if watermark_text %}<span>{{ watermark_text }}</span>{% endif %}
+        </div>
+      {% else %}
+        <div></div>
+      {% endif %}
+      <div class="tag-pill">{{ tag_label }}</div>
+    </div>
+
+    <div class="center-box {{ variant }}">
+      {% if hook_text %}
+        <div class="hook-strip">{{ hook_text }}</div>
+      {% endif %}
+      <div class="headline">{{ title }}</div>
+    </div>
+
+    <div class="bottom-cta">XEM ĐẾN CUỐI ĐỂ BIẾT CÁI KẾT 👇</div>
+  </div>
+</body>
+</html>

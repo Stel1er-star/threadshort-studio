@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: transparent;
+    font-family: "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .card {
+    width: 470px;
+    border-radius: 20px;
+    padding: 18px 20px 16px;
+    border: 1px solid {{ 'rgba(255,255,255,0.14)' if theme == 'dark' else 'rgba(0,0,0,0.09)' }};
+    background: {{ '#18181b' if theme == 'dark' else '#ffffff' }};
+    color: {{ '#f4f4f5' if theme == 'dark' else '#0f1419' }};
+    box-shadow: 0 18px 44px rgba(0,0,0,{{ '0.52' if theme == 'dark' else '0.24' }});
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .author-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: linear-gradient(135deg, #6366f1, #ec4899);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .author-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .author-name {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .time {
+    font-size: 14px;
+    color: {{ '#a1a1aa' if theme == 'dark' else '#71717a' }};
+  }
+  .threads-mark {
+    width: 24px;
+    height: 24px;
+    color: {{ '#ffffff' if theme == 'dark' else '#111111' }};
+    opacity: 0.92;
+  }
+  .body-text {
+    font-size: 18px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: {{ '14px' if images else '14px' }};
+  }
+  .images-grid {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 14px;
+    grid-template-columns: {{ '1fr' if images|length == 1 else '1fr 1fr' }};
+  }
+  .images-grid img {
+    width: 100%;
+    max-height: {{ '260px' if images|length == 1 else '190px' }};
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid {{ 'rgba(255,255,255,0.1)' if theme == 'dark' else 'rgba(0,0,0,0.06)' }};
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 14px;
+    color: {{ '#a1a1aa' if theme == 'dark' else '#52525b' }};
+    padding-top: 2px;
+  }
+  .act-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+  }
+  .heart { color: #ef4444; }
+{{ privacy_css|safe }}
+</style>
+</head>
+<body>
+  <div class="card" id="card-root">
+    <div class="header">
+      <div class="author-row">
+        {% if avatar_src %}
+          <img class="avatar {% if avatar_blur %}avatar-blur{% endif %}" src="{{ avatar_src }}" />
+        {% else %}
+          <div class="avatar {% if avatar_blur %}avatar-blur{% endif %}">{% if avatar_anon %}👤{% else %}{{ author[:1]|upper }}{% endif %}</div>
+        {% endif %}
+        <div class="author-meta">
+          <span class="author-name {% if author_blur %}author-blur{% endif %}">{{ author }}</span>
+          <span class="time">{{ timestamp }}</span>
+        </div>
+      </div>
+      <svg class="threads-mark" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.781 3.631 2.695 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32l-1.757-1.182c.98-1.454 2.513-2.259 4.478-2.259h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65z"/>
+      </svg>
+    </div>
+    <div class="body-text">{{ display_text }}</div>
+    {% if images %}
+    <div class="images-grid">
+      {% for img in images %}
+      <img src="{{ img }}" />
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="actions">
+      <div class="act-item"><span class="heart">♥</span> {{ likes }}</div>
+      <div class="act-item">💬 {{ replies }}</div>
+      <div class="act-item">🔁 {{ reposts }}</div>
+      <div class="act-item">➤ {{ shares }}</div>
+    </div>
+  </div>
+</body>
+</html>

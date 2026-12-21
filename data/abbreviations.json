@@ -1,0 +1,2882 @@
+[
+  {
+    "source": "ko bt",
+    "replacement": "không biết",
+    "enabled": true
+  },
+  {
+    "source": "k bt",
+    "replacement": "không biết",
+    "enabled": true
+  },
+  {
+    "source": "kh bt",
+    "replacement": "không biết",
+    "enabled": true
+  },
+  {
+    "source": "chả bt",
+    "replacement": "chả biết",
+    "enabled": true
+  },
+  {
+    "source": "đéo bt",
+    "replacement": "không biết",
+    "enabled": true
+  },
+  {
+    "source": "ko s",
+    "replacement": "không sao",
+    "enabled": true
+  },
+  {
+    "source": "k s",
+    "replacement": "không sao",
+    "enabled": true
+  },
+  {
+    "source": "làm s",
+    "replacement": "làm sao",
+    "enabled": true
+  },
+  {
+    "source": "bây h",
+    "replacement": "bây giờ",
+    "enabled": true
+  },
+  {
+    "source": "mấy h",
+    "replacement": "mấy giờ",
+    "enabled": true
+  },
+  {
+    "source": "nhg mà",
+    "replacement": "nhưng mà",
+    "enabled": true
+  },
+  {
+    "source": "tụi m",
+    "replacement": "tụi mày",
+    "enabled": true
+  },
+  {
+    "source": "bọn m",
+    "replacement": "bọn mày",
+    "enabled": true
+  },
+  {
+    "source": "mấy b",
+    "replacement": "mấy bạn",
+    "enabled": true
+  },
+  {
+    "source": "top 1",
+    "replacement": "tốp một",
+    "enabled": true
+  },
+  {
+    "source": "hnhu",
+    "replacement": "hình như",
+    "enabled": true
+  },
+  {
+    "source": "hnhư",
+    "replacement": "hình như",
+    "enabled": true
+  },
+  {
+    "source": "hsy",
+    "replacement": "hay sao ý",
+    "enabled": true
+  },
+  {
+    "source": "idk",
+    "replacement": "không biết nữa",
+    "enabled": true
+  },
+  {
+    "source": "tbh",
+    "replacement": "nói thật",
+    "enabled": true
+  },
+  {
+    "source": "omg",
+    "replacement": "ô mai gót",
+    "enabled": true
+  },
+  {
+    "source": "wtf",
+    "replacement": "what tờ phắc",
+    "enabled": true
+  },
+  {
+    "source": "pov",
+    "replacement": "góc nhìn",
+    "enabled": true
+  },
+  {
+    "source": "sv",
+    "replacement": "sinh viên",
+    "enabled": true
+  },
+  {
+    "source": "gv",
+    "replacement": "giảng viên",
+    "enabled": true
+  },
+  {
+    "source": "hs",
+    "replacement": "học sinh",
+    "enabled": true
+  },
+  {
+    "source": "hsg",
+    "replacement": "học sinh giỏi",
+    "enabled": true
+  },
+  {
+    "source": "trg",
+    "replacement": "trường",
+    "enabled": true
+  },
+  {
+    "source": "đh",
+    "replacement": "đại học",
+    "enabled": true
+  },
+  {
+    "source": "dh",
+    "replacement": "đại học",
+    "enabled": true
+  },
+  {
+    "source": "cđ",
+    "replacement": "cao đẳng",
+    "enabled": true
+  },
+  {
+    "source": "thpt",
+    "replacement": "cấp ba",
+    "enabled": true
+  },
+  {
+    "source": "thcs",
+    "replacement": "cấp hai",
+    "enabled": true
+  },
+  {
+    "source": "kt",
+    "replacement": "kiểm tra",
+    "enabled": true
+  },
+  {
+    "source": "th",
+    "replacement": "thôi",
+    "enabled": true
+  },
+  {
+    "source": "chx",
+    "replacement": "chưa",
+    "enabled": true
+  },
+  {
+    "source": "khum",
+    "replacement": "không",
+    "enabled": true
+  },
+  {
+    "source": "khg",
+    "replacement": "không",
+    "enabled": true
+  },
+  {
+    "source": "ko",
+    "replacement": "không",
+    "enabled": true
+  },
+  {
+    "source": "khong",
+    "replacement": "không",
+    "enabled": true
+  },
+  {
+    "source": "kh",
+    "replacement": "không",
+    "enabled": true
+  },
+  {
+    "source": "k",
+    "replacement": "không",
+    "enabled": true
+  },
+  {
+    "source": "đc",
+    "replacement": "được",
+    "enabled": true
+  },
+  {
+    "source": "dc",
+    "replacement": "được",
+    "enabled": true
+  },
+  {
+    "source": "đk",
+    "replacement": "đúng không",
+    "enabled": true
+  },
+  {
+    "source": "đr",
+    "replacement": "đúng rồi",
+    "enabled": true
+  },
+  {
+    "source": "dr",
+    "replacement": "đúng rồi",
+    "enabled": true
+  },
+  {
+    "source": "mng",
+    "replacement": "mọi người",
+    "enabled": true
+  },
+  {
+    "source": "mn",
+    "replacement": "mọi người",
+    "enabled": true
+  },
+  {
+    "source": "mngười",
+    "replacement": "mọi người",
+    "enabled": true
+  },
+  {
+    "source": "ngta",
+    "replacement": "người ta",
+    "enabled": true
+  },
+  {
+    "source": "ng",
+    "replacement": "người",
+    "enabled": true
+  },
+  {
+    "source": "ntn",
+    "replacement": "như thế nào",
+    "enabled": true
+  },
+  {
+    "source": "bthg",
+    "replacement": "bình thường",
+    "enabled": true
+  },
+  {
+    "source": "bth",
+    "replacement": "bình thường",
+    "enabled": true
+  },
+  {
+    "source": "bt",
+    "replacement": "bình thường",
+    "enabled": true
+  },
+  {
+    "source": "nhma",
+    "replacement": "nhưng mà",
+    "enabled": true
+  },
+  {
+    "source": "nma",
+    "replacement": "nhưng mà",
+    "enabled": true
+  },
+  {
+    "source": "nhg",
+    "replacement": "nhưng",
+    "enabled": true
+  },
+  {
+    "source": "cx",
+    "replacement": "cũng",
+    "enabled": true
+  },
+  {
+    "source": "nx",
+    "replacement": "nữa",
+    "enabled": true
+  },
+  {
+    "source": "vs",
+    "replacement": "với",
+    "enabled": true
+  },
+  {
+    "source": "ms",
+    "replacement": "mới",
+    "enabled": true
+  },
+  {
+    "source": "bh",
+    "replacement": "bây giờ",
+    "enabled": true
+  },
+  {
+    "source": "hnay",
+    "replacement": "hôm nay",
+    "enabled": true
+  },
+  {
+    "source": "hqua",
+    "replacement": "hôm qua",
+    "enabled": true
+  },
+  {
+    "source": "ngmai",
+    "replacement": "ngày mai",
+    "enabled": true
+  },
+  {
+    "source": "trc",
+    "replacement": "trước",
+    "enabled": true
+  },
+  {
+    "source": "đg",
+    "replacement": "đang",
+    "enabled": true
+  },
+  {
+    "source": "đag",
+    "replacement": "đang",
+    "enabled": true
+  },
+  {
+    "source": "dg",
+    "replacement": "đang",
+    "enabled": true
+  },
+  {
+    "source": "dag",
+    "replacement": "đang",
+    "enabled": true
+  },
+  {
+    "source": "lm",
+    "replacement": "làm",
+    "enabled": true
+  },
+  {
+    "source": "ns",
+    "replacement": "nói",
+    "enabled": true
+  },
+  {
+    "source": "siu",
+    "replacement": "siêu",
+    "enabled": true
+  },
+  {
+    "source": "nhìu",
+    "replacement": "nhiều",
+    "enabled": true
+  },
+  {
+    "source": "cíu",
+    "replacement": "cứu",
+    "enabled": true
+  },
+  {
+    "source": "iu",
+    "replacement": "yêu",
+    "enabled": true
+  },
+  {
+    "source": "iem",
+    "replacement": "em",
+    "enabled": true
+  },
+  {
+    "source": "rùi",
+    "replacement": "rồi",
+    "enabled": true
+  },
+  {
+    "source": "r",
+    "replacement": "rồi",
+    "enabled": true
+  },
+  {
+    "source": "z",
+    "replacement": "vậy",
+    "enabled": true
+  },
+  {
+    "source": "v",
+    "replacement": "vậy",
+    "enabled": true
+  },
+  {
+    "source": "j",
+    "replacement": "gì",
+    "enabled": true
+  },
+  {
+    "source": "t",
+    "replacement": "tao",
+    "enabled": true
+  },
+  {
+    "source": "m",
+    "replacement": "mày",
+    "enabled": true
+  },
+  {
+    "source": "e",
+    "replacement": "em",
+    "enabled": true
+  },
+  {
+    "source": "a",
+    "replacement": "anh",
+    "enabled": true
+  },
+  {
+    "source": "b",
+    "replacement": "bạn",
+    "enabled": true
+  },
+  {
+    "source": "c",
+    "replacement": "chị",
+    "enabled": true
+  },
+  {
+    "source": "ae",
+    "replacement": "anh em",
+    "enabled": true
+  },
+  {
+    "source": "ace",
+    "replacement": "anh chị em",
+    "enabled": true
+  },
+  {
+    "source": "ce",
+    "replacement": "chị em",
+    "enabled": true
+  },
+  {
+    "source": "bme",
+    "replacement": "bố mẹ",
+    "enabled": true
+  },
+  {
+    "source": "gđ",
+    "replacement": "gia đình",
+    "enabled": true
+  },
+  {
+    "source": "cgai",
+    "replacement": "con gái",
+    "enabled": true
+  },
+  {
+    "source": "ctrai",
+    "replacement": "con trai",
+    "enabled": true
+  },
+  {
+    "source": "bgai",
+    "replacement": "bạn gái",
+    "enabled": true
+  },
+  {
+    "source": "btrai",
+    "replacement": "bạn trai",
+    "enabled": true
+  },
+  {
+    "source": "nyc",
+    "replacement": "người yêu cũ",
+    "enabled": true
+  },
+  {
+    "source": "nym",
+    "replacement": "người yêu mới",
+    "enabled": true
+  },
+  {
+    "source": "ny",
+    "replacement": "người yêu",
+    "enabled": true
+  },
+  {
+    "source": "ck",
+    "replacement": "chồng",
+    "enabled": true
+  },
+  {
+    "source": "vk",
+    "replacement": "vợ",
+    "enabled": true
+  },
+  {
+    "source": "ct",
+    "replacement": "chia tay",
+    "enabled": true
+  },
+  {
+    "source": "cno",
+    "replacement": "chúng nó",
+    "enabled": true
+  },
+  {
+    "source": "cmay",
+    "replacement": "tụi mày",
+    "enabled": true
+  },
+  {
+    "source": "thg",
+    "replacement": "thằng",
+    "enabled": true
+  },
+  {
+    "source": "cty",
+    "replacement": "công ty",
+    "enabled": true
+  },
+  {
+    "source": "nv",
+    "replacement": "nhân viên",
+    "enabled": true
+  },
+  {
+    "source": "sp",
+    "replacement": "sản phẩm",
+    "enabled": true
+  },
+  {
+    "source": "kcn",
+    "replacement": "khu công nghiệp",
+    "enabled": true
+  },
+  {
+    "source": "nvqs",
+    "replacement": "nghĩa vụ quân sự",
+    "enabled": true
+  },
+  {
+    "source": "sđt",
+    "replacement": "số điện thoại",
+    "enabled": true
+  },
+  {
+    "source": "sdt",
+    "replacement": "số điện thoại",
+    "enabled": true
+  },
+  {
+    "source": "cmt",
+    "replacement": "bình luận",
+    "enabled": true
+  },
+  {
+    "source": "rep",
+    "replacement": "trả lời",
+    "enabled": true
+  },
+  {
+    "source": "trl",
+    "replacement": "trả lời",
+    "enabled": true
+  },
+  {
+    "source": "ib",
+    "replacement": "nhắn tin",
+    "enabled": true
+  },
+  {
+    "source": "kb",
+    "replacement": "kết bạn",
+    "enabled": true
+  },
+  {
+    "source": "avt",
+    "replacement": "ảnh đại diện",
+    "enabled": true
+  },
+  {
+    "source": "fl",
+    "replacement": "theo dõi",
+    "enabled": true
+  },
+  {
+    "source": "cf",
+    "replacement": "cà phê",
+    "enabled": true
+  },
+  {
+    "source": "ts",
+    "replacement": "trà sữa",
+    "enabled": true
+  },
+  {
+    "source": "ytb",
+    "replacement": "du túp",
+    "enabled": true
+  },
+  {
+    "source": "fb",
+    "replacement": "phây búc",
+    "enabled": true
+  },
+  {
+    "source": "oki",
+    "replacement": "ô kê",
+    "enabled": true
+  },
+  {
+    "source": "oke",
+    "replacement": "ô kê",
+    "enabled": true
+  },
+  {
+    "source": "ok",
+    "replacement": "ô kê",
+    "enabled": true
+  },
+  {
+    "source": "tks",
+    "replacement": "cảm ơn",
+    "enabled": true
+  },
+  {
+    "source": "t2",
+    "replacement": "thứ hai",
+    "enabled": true
+  },
+  {
+    "source": "t3",
+    "replacement": "thứ ba",
+    "enabled": true
+  },
+  {
+    "source": "t4",
+    "replacement": "thứ tư",
+    "enabled": true
+  },
+  {
+    "source": "t5",
+    "replacement": "thứ năm",
+    "enabled": true
+  },
+  {
+    "source": "t6",
+    "replacement": "thứ sáu",
+    "enabled": true
+  },
+  {
+    "source": "t7",
+    "replacement": "thứ bảy",
+    "enabled": true
+  },
+  {
+    "source": "cn",
+    "replacement": "chủ nhật",
+    "enabled": true
+  },
+  {
+    "source": "clm",
+    "replacement": "trời ơi",
+    "enabled": true
+  },
+  {
+    "source": "vkl",
+    "replacement": "vãi",
+    "enabled": true
+  },
+  {
+    "source": "vcl",
+    "replacement": "vãi",
+    "enabled": true
+  },
+  {
+    "source": "vl",
+    "replacement": "vãi",
+    "enabled": true
+  },
+  {
+    "source": "f&b",
+    "replacement": "ép en bi",
+    "enabled": true
+  },
+  {
+    "source": "highlands",
+    "replacement": "hai len",
+    "enabled": true
+  },
+  {
+    "source": "winmart",
+    "replacement": "uin mát",
+    "enabled": true
+  },
+  {
+    "source": "sunsilk",
+    "replacement": "săn xiu",
+    "enabled": true
+  },
+  {
+    "source": "novel",
+    "replacement": "nô vồ",
+    "enabled": true
+  },
+  {
+    "source": "wibu",
+    "replacement": "wi bu",
+    "enabled": true
+  },
+  {
+    "source": "overthinking",
+    "replacement": "suy nghĩ quá nhiều",
+    "enabled": true
+  },
+  {
+    "source": "dm",
+    "replacement": "trời ơi",
+    "enabled": true
+  },
+  {
+    "source": "đm",
+    "replacement": "trời ơi",
+    "enabled": true
+  },
+  {
+    "source": "đcm",
+    "replacement": "trời đất ơi",
+    "enabled": true
+  },
+  {
+    "source": "đmm",
+    "replacement": "trời đất ơi",
+    "enabled": true
+  },
+  {
+    "source": "khs",
+    "replacement": "không hiểu sao",
+    "enabled": true
+  },
+  {
+    "source": "vchg",
+    "replacement": "vãi chưởng",
+    "enabled": true
+  },
+  {
+    "source": "vch",
+    "replacement": "vãi chưởng",
+    "enabled": true
+  },
+  {
+    "source": "cmnl",
+    "replacement": "luôn rồi",
+    "enabled": true
+  },
+  {
+    "source": "kdc",
+    "replacement": "không được",
+    "enabled": true
+  },
+  {
+    "source": "kph",
+    "replacement": "không phải",
+    "enabled": true
+  },
+  {
+    "source": "share",
+    "replacement": "chia sẻ",
+    "enabled": true
+  },
+  {
+    "source": "up",
+    "replacement": "đăng",
+    "enabled": true
+  },
+  {
+    "source": "goat",
+    "replacement": "đỉnh nhất",
+    "enabled": true
+  },
+  {
+    "source": "flex",
+    "replacement": "khoe",
+    "enabled": true
+  },
+  {
+    "source": "plot twist",
+    "replacement": "cú bẻ lái",
+    "enabled": true
+  },
+  {
+    "source": "sex joke",
+    "replacement": "trò đùa tế nhị",
+    "enabled": true
+  },
+  {
+    "source": "dark joke",
+    "replacement": "trò đùa đen tối",
+    "enabled": true
+  },
+  {
+    "source": "jốc",
+    "replacement": "đùa",
+    "enabled": true
+  },
+  {
+    "source": "joke",
+    "replacement": "đùa",
+    "enabled": true
+  },
+  {
+    "source": "ultr",
+    "replacement": "trời ơi",
+    "enabled": true
+  },
+  {
+    "source": "tr ơi",
+    "replacement": "trời ơi",
+    "enabled": true
+  },
+  {
+    "source": "dhs",
+    "replacement": "chẳng hiểu sao",
+    "enabled": true
+  },
+  {
+    "source": "đhs",
+    "replacement": "chẳng hiểu sao",
+    "enabled": true
+  },
+  {
+    "source": "chs",
+    "replacement": "chẳng hiểu sao",
+    "enabled": true
+  },
+  {
+    "source": "tht",
+    "replacement": "thật",
+    "enabled": true
+  },
+  {
+    "source": "lunn",
+    "replacement": "luôn",
+    "enabled": true
+  },
+  {
+    "source": "lun",
+    "replacement": "luôn",
+    "enabled": true
+  },
+  {
+    "source": "luon",
+    "replacement": "luôn",
+    "enabled": true
+  },
+  {
+    "source": "lnao",
+    "replacement": "lúc nào",
+    "enabled": true
+  },
+  {
+    "source": "hnao",
+    "replacement": "hôm nào",
+    "enabled": true
+  },
+  {
+    "source": "nnao",
+    "replacement": "thế nào",
+    "enabled": true
+  },
+  {
+    "source": "tnao",
+    "replacement": "thế nào",
+    "enabled": true
+  },
+  {
+    "source": "cug",
+    "replacement": "cũng",
+    "enabled": true
+  },
+  {
+    "source": "cũg",
+    "replacement": "cũng",
+    "enabled": true
+  },
+  {
+    "source": "cũm",
+    "replacement": "cũng",
+    "enabled": true
+  },
+  {
+    "source": "cg",
+    "replacement": "cũng",
+    "enabled": true
+  },
+  {
+    "source": "ah",
+    "replacement": "anh",
+    "enabled": true
+  },
+  {
+    "source": "hok",
+    "replacement": "không",
+    "enabled": true
+  },
+  {
+    "source": "hk",
+    "replacement": "không",
+    "enabled": true
+  },
+  {
+    "source": "hong",
+    "replacement": "không",
+    "enabled": true
+  },
+  {
+    "source": "hông",
+    "replacement": "không",
+    "enabled": true
+  },
+  {
+    "source": "zị",
+    "replacement": "vậy",
+    "enabled": true
+  },
+  {
+    "source": "dị",
+    "replacement": "vậy",
+    "enabled": true
+  },
+  {
+    "source": "vậi",
+    "replacement": "vậy",
+    "enabled": true
+  },
+  {
+    "source": "vầy",
+    "replacement": "vậy",
+    "enabled": true
+  },
+  {
+    "source": "ròi",
+    "replacement": "rồi",
+    "enabled": true
+  },
+  {
+    "source": "roài",
+    "replacement": "rồi",
+    "enabled": true
+  },
+  {
+    "source": "đúg",
+    "replacement": "đúng",
+    "enabled": true
+  },
+  {
+    "source": "dug",
+    "replacement": "đúng",
+    "enabled": true
+  },
+  {
+    "source": "nta",
+    "replacement": "người ta",
+    "enabled": true
+  },
+  {
+    "source": "dk",
+    "replacement": "được không",
+    "enabled": true
+  },
+  {
+    "source": "ch",
+    "replacement": "chưa",
+    "enabled": true
+  },
+  {
+    "source": "lgi",
+    "replacement": "làm gì",
+    "enabled": true
+  },
+  {
+    "source": "lmj",
+    "replacement": "làm gì",
+    "enabled": true
+  },
+  {
+    "source": "lm j",
+    "replacement": "làm gì",
+    "enabled": true
+  },
+  {
+    "source": "làm j",
+    "replacement": "làm gì",
+    "enabled": true
+  },
+  {
+    "source": "cái j",
+    "replacement": "cái gì",
+    "enabled": true
+  },
+  {
+    "source": "lm sao",
+    "replacement": "làm sao",
+    "enabled": true
+  },
+  {
+    "source": "ko bik",
+    "replacement": "không biết",
+    "enabled": true
+  },
+  {
+    "source": "k bik",
+    "replacement": "không biết",
+    "enabled": true
+  },
+  {
+    "source": "bik",
+    "replacement": "biết",
+    "enabled": true
+  },
+  {
+    "source": "bík",
+    "replacement": "biết",
+    "enabled": true
+  },
+  {
+    "source": "bn tiền",
+    "replacement": "bao nhiêu tiền",
+    "enabled": true
+  },
+  {
+    "source": "bn tuổi",
+    "replacement": "bao nhiêu tuổi",
+    "enabled": true
+  },
+  {
+    "source": "bn năm",
+    "replacement": "bao nhiêu năm",
+    "enabled": true
+  },
+  {
+    "source": "bn lâu",
+    "replacement": "bao nhiêu lâu",
+    "enabled": true
+  },
+  {
+    "source": "bn người",
+    "replacement": "bao nhiêu người",
+    "enabled": true
+  },
+  {
+    "source": "bnhiu",
+    "replacement": "bao nhiêu",
+    "enabled": true
+  },
+  {
+    "source": "bnh",
+    "replacement": "bao nhiêu",
+    "enabled": true
+  },
+  {
+    "source": "nhiu",
+    "replacement": "nhiêu",
+    "enabled": true
+  },
+  {
+    "source": "nchung",
+    "replacement": "nói chung",
+    "enabled": true
+  },
+  {
+    "source": "nch",
+    "replacement": "nói chuyện",
+    "enabled": true
+  },
+  {
+    "source": "htrc",
+    "replacement": "hôm trước",
+    "enabled": true
+  },
+  {
+    "source": "lc",
+    "replacement": "lúc",
+    "enabled": true
+  },
+  {
+    "source": "mk",
+    "replacement": "mình",
+    "enabled": true
+  },
+  {
+    "source": "thk",
+    "replacement": "thằng",
+    "enabled": true
+  },
+  {
+    "source": "bb",
+    "replacement": "bạn bè",
+    "enabled": true
+  },
+  {
+    "source": "qá",
+    "replacement": "quá",
+    "enabled": true
+  },
+  {
+    "source": "wá",
+    "replacement": "quá",
+    "enabled": true
+  },
+  {
+    "source": "wa",
+    "replacement": "quá",
+    "enabled": true
+  },
+  {
+    "source": "nhaa",
+    "replacement": "nha",
+    "enabled": true
+  },
+  {
+    "source": "nhen",
+    "replacement": "nha",
+    "enabled": true
+  },
+  {
+    "source": "uhm",
+    "replacement": "ừ",
+    "enabled": true
+  },
+  {
+    "source": "uh",
+    "replacement": "ừ",
+    "enabled": true
+  },
+  {
+    "source": "um",
+    "replacement": "ừ",
+    "enabled": true
+  },
+  {
+    "source": "uki",
+    "replacement": "ô kê",
+    "enabled": true
+  },
+  {
+    "source": "uk",
+    "replacement": "ừ",
+    "enabled": true
+  },
+  {
+    "source": "okela",
+    "replacement": "ô kê luôn",
+    "enabled": true
+  },
+  {
+    "source": "dcm",
+    "replacement": "trời đất ơi",
+    "enabled": true
+  },
+  {
+    "source": "đkm",
+    "replacement": "trời đất ơi",
+    "enabled": true
+  },
+  {
+    "source": "dkm",
+    "replacement": "trời đất ơi",
+    "enabled": true
+  },
+  {
+    "source": "dmm",
+    "replacement": "trời đất ơi",
+    "enabled": true
+  },
+  {
+    "source": "vcc",
+    "replacement": "vãi cả chưởng",
+    "enabled": true
+  },
+  {
+    "source": "cmnr",
+    "replacement": "luôn rồi",
+    "enabled": true
+  },
+  {
+    "source": "cmn",
+    "replacement": "luôn rồi",
+    "enabled": true
+  },
+  {
+    "source": "sml",
+    "replacement": "sấp mặt luôn",
+    "enabled": true
+  },
+  {
+    "source": "clgv",
+    "replacement": "cái gì vậy",
+    "enabled": true
+  },
+  {
+    "source": "clg",
+    "replacement": "cái gì",
+    "enabled": true
+  },
+  {
+    "source": "tđn",
+    "replacement": "thế nào được",
+    "enabled": true
+  },
+  {
+    "source": "tphcm",
+    "replacement": "thành phố Hồ Chí Minh",
+    "enabled": true
+  },
+  {
+    "source": "hcm",
+    "replacement": "Hồ Chí Minh",
+    "enabled": true
+  },
+  {
+    "source": "vn",
+    "replacement": "Việt Nam",
+    "enabled": true
+  },
+  {
+    "source": "tq",
+    "replacement": "Trung Quốc",
+    "enabled": true
+  },
+  {
+    "source": "hq",
+    "replacement": "Hàn Quốc",
+    "enabled": true
+  },
+  {
+    "source": "nb",
+    "replacement": "Nhật Bản",
+    "enabled": true
+  },
+  {
+    "source": "hn",
+    "replacement": "Hà Nội",
+    "enabled": true
+  },
+  {
+    "source": "đn",
+    "replacement": "Đà Nẵng",
+    "enabled": true
+  },
+  {
+    "source": "hp",
+    "replacement": "Hải Phòng",
+    "enabled": true
+  },
+  {
+    "source": "tp",
+    "replacement": "thành phố",
+    "enabled": true
+  },
+  {
+    "source": "mqh",
+    "replacement": "mối quan hệ",
+    "enabled": true
+  },
+  {
+    "source": "tdtt",
+    "replacement": "thể dục thể thao",
+    "enabled": true
+  },
+  {
+    "source": "ktv",
+    "replacement": "kỹ thuật viên",
+    "enabled": true
+  },
+  {
+    "source": "ktx",
+    "replacement": "ký túc xá",
+    "enabled": true
+  },
+  {
+    "source": "sgk",
+    "replacement": "sách giáo khoa",
+    "enabled": true
+  },
+  {
+    "source": "cccd",
+    "replacement": "căn cước công dân",
+    "enabled": true
+  },
+  {
+    "source": "cmnd",
+    "replacement": "chứng minh nhân dân",
+    "enabled": true
+  },
+  {
+    "source": "stk",
+    "replacement": "số tài khoản",
+    "enabled": true
+  },
+  {
+    "source": "nvs",
+    "replacement": "nhà vệ sinh",
+    "enabled": true
+  },
+  {
+    "source": "wc",
+    "replacement": "nhà vệ sinh",
+    "enabled": true
+  },
+  {
+    "source": "bcs",
+    "replacement": "bao cao su",
+    "enabled": true
+  },
+  {
+    "source": "cđt",
+    "replacement": "chủ đầu tư",
+    "enabled": true
+  },
+  {
+    "source": "cpđt",
+    "replacement": "cổ phần đầu tư",
+    "enabled": true
+  },
+  {
+    "source": "khdn",
+    "replacement": "khách hàng doanh nghiệp",
+    "enabled": true
+  },
+  {
+    "source": "đtqg",
+    "replacement": "đội tuyển quốc gia",
+    "enabled": true
+  },
+  {
+    "source": "đt",
+    "replacement": "điện thoại",
+    "enabled": true
+  },
+  {
+    "source": "dt",
+    "replacement": "điện thoại",
+    "enabled": true
+  },
+  {
+    "source": "cs",
+    "replacement": "cuộc sống",
+    "enabled": true
+  },
+  {
+    "source": "vd",
+    "replacement": "ví dụ",
+    "enabled": true
+  },
+  {
+    "source": "ph",
+    "replacement": "phụ huynh",
+    "enabled": true
+  },
+  {
+    "source": "sn",
+    "replacement": "sinh năm",
+    "enabled": true
+  },
+  {
+    "source": "lh",
+    "replacement": "liên hệ",
+    "enabled": true
+  },
+  {
+    "source": "c1",
+    "replacement": "cấp một",
+    "enabled": true
+  },
+  {
+    "source": "c2",
+    "replacement": "cấp hai",
+    "enabled": true
+  },
+  {
+    "source": "c3",
+    "replacement": "cấp ba",
+    "enabled": true
+  },
+  {
+    "source": "cr",
+    "replacement": "người thương",
+    "enabled": true
+  },
+  {
+    "source": "fwb",
+    "replacement": "bạn lợi ích",
+    "enabled": true
+  },
+  {
+    "source": "ons",
+    "replacement": "tình một đêm",
+    "enabled": true
+  },
+  {
+    "source": "rcm",
+    "replacement": "gợi ý",
+    "enabled": true
+  },
+  {
+    "source": "lmk",
+    "replacement": "cho mình biết",
+    "enabled": true
+  },
+  {
+    "source": "btw",
+    "replacement": "nhân tiện",
+    "enabled": true
+  },
+  {
+    "source": "ngl",
+    "replacement": "nói thật",
+    "enabled": true
+  },
+  {
+    "source": "fr",
+    "replacement": "thật luôn",
+    "enabled": true
+  },
+  {
+    "source": "imo",
+    "replacement": "theo mình",
+    "enabled": true
+  },
+  {
+    "source": "ig",
+    "replacement": "in xờ ta gram",
+    "enabled": true
+  },
+  {
+    "source": "tt",
+    "replacement": "tóp tóp",
+    "enabled": true
+  },
+  {
+    "source": "stt",
+    "replacement": "dòng trạng thái",
+    "enabled": true
+  },
+  {
+    "source": "cap",
+    "replacement": "chụp màn hình",
+    "enabled": true
+  },
+  {
+    "source": "unf",
+    "replacement": "hủy theo dõi",
+    "enabled": true
+  },
+  {
+    "source": "acc",
+    "replacement": "tài khoản",
+    "enabled": true
+  },
+  {
+    "source": "ad",
+    "replacement": "át min",
+    "enabled": true
+  },
+  {
+    "source": "wfh",
+    "replacement": "làm việc tại nhà",
+    "enabled": true
+  },
+  {
+    "source": "ot",
+    "replacement": "tăng ca",
+    "enabled": true
+  },
+  {
+    "source": "kpi",
+    "replacement": "chỉ tiêu",
+    "enabled": true
+  },
+  {
+    "source": "hr",
+    "replacement": "nhân sự",
+    "enabled": true
+  },
+  {
+    "source": "cv",
+    "replacement": "công việc",
+    "enabled": true
+  },
+  {
+    "source": "jd",
+    "replacement": "mô tả công việc",
+    "enabled": true
+  },
+  {
+    "source": "ưtf",
+    "replacement": "what tờ phắc",
+    "enabled": true
+  },
+  {
+    "source": "ưtff",
+    "replacement": "what tờ phắc",
+    "enabled": true
+  },
+  {
+    "source": "wtff",
+    "replacement": "what tờ phắc",
+    "enabled": true
+  },
+  {
+    "source": "wtfff",
+    "replacement": "what tờ phắc",
+    "enabled": true
+  },
+  {
+    "source": "omgg",
+    "replacement": "ô mai gót",
+    "enabled": true
+  },
+  {
+    "source": "omggg",
+    "replacement": "ô mai gót",
+    "enabled": true
+  },
+  {
+    "source": "ưow",
+    "replacement": "wao",
+    "enabled": true
+  },
+  {
+    "source": "wow",
+    "replacement": "wao",
+    "enabled": true
+  },
+  {
+    "source": "ưhat",
+    "replacement": "quát",
+    "enabled": true
+  },
+  {
+    "source": "ưeb",
+    "replacement": "oép",
+    "enabled": true
+  },
+  {
+    "source": "ưifi",
+    "replacement": "oai phai",
+    "enabled": true
+  },
+  {
+    "source": "wifi",
+    "replacement": "oai phai",
+    "enabled": true
+  },
+  {
+    "source": "ưfh",
+    "replacement": "làm việc tại nhà",
+    "enabled": true
+  },
+  {
+    "source": "ưibu",
+    "replacement": "wi bu",
+    "enabled": true
+  },
+  {
+    "source": "ktra",
+    "replacement": "kiểm tra",
+    "enabled": true
+  },
+  {
+    "source": "ktr",
+    "replacement": "kiểm tra",
+    "enabled": true
+  },
+  {
+    "source": "k tra",
+    "replacement": "kiểm tra",
+    "enabled": true
+  },
+  {
+    "source": "pvan",
+    "replacement": "phỏng vấn",
+    "enabled": true
+  },
+  {
+    "source": "pvấn",
+    "replacement": "phỏng vấn",
+    "enabled": true
+  },
+  {
+    "source": "pv",
+    "replacement": "phỏng vấn",
+    "enabled": true
+  },
+  {
+    "source": "bit",
+    "replacement": "biết",
+    "enabled": true
+  },
+  {
+    "source": "bít",
+    "replacement": "biết",
+    "enabled": true
+  },
+  {
+    "source": "bjt",
+    "replacement": "biết",
+    "enabled": true
+  },
+  {
+    "source": "thik",
+    "replacement": "thích",
+    "enabled": true
+  },
+  {
+    "source": "thík",
+    "replacement": "thích",
+    "enabled": true
+  },
+  {
+    "source": "thjk",
+    "replacement": "thích",
+    "enabled": true
+  },
+  {
+    "source": "mún",
+    "replacement": "muốn",
+    "enabled": true
+  },
+  {
+    "source": "mun",
+    "replacement": "muốn",
+    "enabled": true
+  },
+  {
+    "source": "đựoc",
+    "replacement": "được",
+    "enabled": true
+  },
+  {
+    "source": "đưọc",
+    "replacement": "được",
+    "enabled": true
+  },
+  {
+    "source": "duoc",
+    "replacement": "được",
+    "enabled": true
+  },
+  {
+    "source": "khôg",
+    "replacement": "không",
+    "enabled": true
+  },
+  {
+    "source": "khôgn",
+    "replacement": "không",
+    "enabled": true
+  },
+  {
+    "source": "kô",
+    "replacement": "không",
+    "enabled": true
+  },
+  {
+    "source": "k0",
+    "replacement": "không",
+    "enabled": true
+  },
+  {
+    "source": "ngừoi",
+    "replacement": "người",
+    "enabled": true
+  },
+  {
+    "source": "ngưòi",
+    "replacement": "người",
+    "enabled": true
+  },
+  {
+    "source": "bthuong",
+    "replacement": "bình thường",
+    "enabled": true
+  },
+  {
+    "source": "nhưg",
+    "replacement": "nhưng",
+    "enabled": true
+  },
+  {
+    "source": "nhieu",
+    "replacement": "nhiều",
+    "enabled": true
+  },
+  {
+    "source": "trưóc",
+    "replacement": "trước",
+    "enabled": true
+  },
+  {
+    "source": "truoc",
+    "replacement": "trước",
+    "enabled": true
+  },
+  {
+    "source": "hỉu",
+    "replacement": "hiểu",
+    "enabled": true
+  },
+  {
+    "source": "hiu",
+    "replacement": "hiểu",
+    "enabled": true
+  },
+  {
+    "source": "kỉu",
+    "replacement": "kiểu",
+    "enabled": true
+  },
+  {
+    "source": "xog",
+    "replacement": "xong",
+    "enabled": true
+  },
+  {
+    "source": "xongg",
+    "replacement": "xong",
+    "enabled": true
+  },
+  {
+    "source": "đừg",
+    "replacement": "đừng",
+    "enabled": true
+  },
+  {
+    "source": "tưởg",
+    "replacement": "tưởng",
+    "enabled": true
+  },
+  {
+    "source": "màh",
+    "replacement": "mà",
+    "enabled": true
+  },
+  {
+    "source": "mòa",
+    "replacement": "mà",
+    "enabled": true
+  },
+  {
+    "source": "nhaaa",
+    "replacement": "nha",
+    "enabled": true
+  },
+  {
+    "source": "zời",
+    "replacement": "trời",
+    "enabled": true
+  },
+  {
+    "source": "giời",
+    "replacement": "trời",
+    "enabled": true
+  },
+  {
+    "source": "chời",
+    "replacement": "trời",
+    "enabled": true
+  },
+  {
+    "source": "đnghiệp",
+    "replacement": "đồng nghiệp",
+    "enabled": true
+  },
+  {
+    "source": "dnghiep",
+    "replacement": "đồng nghiệp",
+    "enabled": true
+  },
+  {
+    "source": "vphòng",
+    "replacement": "văn phòng",
+    "enabled": true
+  },
+  {
+    "source": "vp",
+    "replacement": "văn phòng",
+    "enabled": true
+  },
+  {
+    "source": "bviện",
+    "replacement": "bệnh viện",
+    "enabled": true
+  },
+  {
+    "source": "bv",
+    "replacement": "bệnh viện",
+    "enabled": true
+  },
+  {
+    "source": "bthân",
+    "replacement": "bạn thân",
+    "enabled": true
+  },
+  {
+    "source": "gđình",
+    "replacement": "gia đình",
+    "enabled": true
+  },
+  {
+    "source": "nchuyện",
+    "replacement": "nói chuyện",
+    "enabled": true
+  },
+  {
+    "source": "tgian",
+    "replacement": "thời gian",
+    "enabled": true
+  },
+  {
+    "source": "tgiờ",
+    "replacement": "thời gian",
+    "enabled": true
+  },
+  {
+    "source": "tg",
+    "replacement": "thời gian",
+    "enabled": true
+  },
+  {
+    "source": "qtrọng",
+    "replacement": "quan trọng",
+    "enabled": true
+  },
+  {
+    "source": "qtrong",
+    "replacement": "quan trọng",
+    "enabled": true
+  },
+  {
+    "source": "qđịnh",
+    "replacement": "quyết định",
+    "enabled": true
+  },
+  {
+    "source": "qdinh",
+    "replacement": "quyết định",
+    "enabled": true
+  },
+  {
+    "source": "bđầu",
+    "replacement": "bắt đầu",
+    "enabled": true
+  },
+  {
+    "source": "bdau",
+    "replacement": "bắt đầu",
+    "enabled": true
+  },
+  {
+    "source": "kthúc",
+    "replacement": "kết thúc",
+    "enabled": true
+  },
+  {
+    "source": "kthuc",
+    "replacement": "kết thúc",
+    "enabled": true
+  },
+  {
+    "source": "cbị",
+    "replacement": "chuẩn bị",
+    "enabled": true
+  },
+  {
+    "source": "cbi",
+    "replacement": "chuẩn bị",
+    "enabled": true
+  },
+  {
+    "source": "hđộng",
+    "replacement": "hoạt động",
+    "enabled": true
+  },
+  {
+    "source": "hdong",
+    "replacement": "hoạt động",
+    "enabled": true
+  },
+  {
+    "source": "tđổi",
+    "replacement": "thay đổi",
+    "enabled": true
+  },
+  {
+    "source": "tdoi",
+    "replacement": "thay đổi",
+    "enabled": true
+  },
+  {
+    "source": "dthương",
+    "replacement": "dễ thương",
+    "enabled": true
+  },
+  {
+    "source": "dthuong",
+    "replacement": "dễ thương",
+    "enabled": true
+  },
+  {
+    "source": "dthw",
+    "replacement": "dễ thương",
+    "enabled": true
+  },
+  {
+    "source": "dth",
+    "replacement": "dễ thương",
+    "enabled": true
+  },
+  {
+    "source": "đtrai",
+    "replacement": "đẹp trai",
+    "enabled": true
+  },
+  {
+    "source": "dtrai",
+    "replacement": "đẹp trai",
+    "enabled": true
+  },
+  {
+    "source": "xgái",
+    "replacement": "xinh gái",
+    "enabled": true
+  },
+  {
+    "source": "xgai",
+    "replacement": "xinh gái",
+    "enabled": true
+  },
+  {
+    "source": "snghĩ",
+    "replacement": "suy nghĩ",
+    "enabled": true
+  },
+  {
+    "source": "snghi",
+    "replacement": "suy nghĩ",
+    "enabled": true
+  },
+  {
+    "source": "csống",
+    "replacement": "cuộc sống",
+    "enabled": true
+  },
+  {
+    "source": "csong",
+    "replacement": "cuộc sống",
+    "enabled": true
+  },
+  {
+    "source": "cviệc",
+    "replacement": "công việc",
+    "enabled": true
+  },
+  {
+    "source": "cviec",
+    "replacement": "công việc",
+    "enabled": true
+  },
+  {
+    "source": "tnghiệp",
+    "replacement": "tốt nghiệp",
+    "enabled": true
+  },
+  {
+    "source": "tnghiep",
+    "replacement": "tốt nghiệp",
+    "enabled": true
+  },
+  {
+    "source": "hkia",
+    "replacement": "hôm kia",
+    "enabled": true
+  },
+  {
+    "source": "hmai",
+    "replacement": "ngày mai",
+    "enabled": true
+  },
+  {
+    "source": "gen z",
+    "replacement": "gen dét",
+    "enabled": true
+  },
+  {
+    "source": "genz",
+    "replacement": "gen dét",
+    "enabled": true
+  },
+  {
+    "source": "tks u",
+    "replacement": "cảm ơn bạn",
+    "enabled": true
+  },
+  {
+    "source": "thks",
+    "replacement": "cảm ơn",
+    "enabled": true
+  },
+  {
+    "source": "thanks",
+    "replacement": "cảm ơn",
+    "enabled": true
+  },
+  {
+    "source": "sr",
+    "replacement": "xin lỗi",
+    "enabled": true
+  },
+  {
+    "source": "sry",
+    "replacement": "xin lỗi",
+    "enabled": true
+  },
+  {
+    "source": "sorry",
+    "replacement": "xin lỗi",
+    "enabled": true
+  },
+  {
+    "source": "pls",
+    "replacement": "làm ơn",
+    "enabled": true
+  },
+  {
+    "source": "plz",
+    "replacement": "làm ơn",
+    "enabled": true
+  },
+  {
+    "source": "asap",
+    "replacement": "càng sớm càng tốt",
+    "enabled": true
+  },
+  {
+    "source": "fomo",
+    "replacement": "sợ bỏ lỡ",
+    "enabled": true
+  },
+  {
+    "source": "iykyk",
+    "replacement": "ai biết thì biết",
+    "enabled": true
+  },
+  {
+    "source": "red flag",
+    "replacement": "cờ đỏ",
+    "enabled": true
+  },
+  {
+    "source": "redflag",
+    "replacement": "cờ đỏ",
+    "enabled": true
+  },
+  {
+    "source": "green flag",
+    "replacement": "cờ xanh",
+    "enabled": true
+  },
+  {
+    "source": "greenflag",
+    "replacement": "cờ xanh",
+    "enabled": true
+  },
+  {
+    "source": "lmao",
+    "replacement": "cười xỉu",
+    "enabled": true
+  },
+  {
+    "source": "lmfao",
+    "replacement": "cười xỉu",
+    "enabled": true
+  },
+  {
+    "source": "lol",
+    "replacement": "ha ha",
+    "enabled": true
+  },
+  {
+    "source": "bruh",
+    "replacement": "bờ rơ",
+    "enabled": true
+  },
+  {
+    "source": "bro",
+    "replacement": "bờ rô",
+    "enabled": true
+  },
+  {
+    "source": "chill",
+    "replacement": "chiu",
+    "enabled": true
+  },
+  {
+    "source": "cringe",
+    "replacement": "sượng trân",
+    "enabled": true
+  },
+  {
+    "source": "toxic",
+    "replacement": "độc hại",
+    "enabled": true
+  },
+  {
+    "source": "ghost",
+    "replacement": "bơ luôn",
+    "enabled": true
+  },
+  {
+    "source": "scam",
+    "replacement": "lừa đảo",
+    "enabled": true
+  },
+  {
+    "source": "drama",
+    "replacement": "đờ ra ma",
+    "enabled": true
+  },
+  {
+    "source": "crush",
+    "replacement": "cờ rút",
+    "enabled": true
+  },
+  {
+    "source": "deadline",
+    "replacement": "đét lai",
+    "enabled": true
+  },
+  {
+    "source": "review",
+    "replacement": "rì viu",
+    "enabled": true
+  },
+  {
+    "source": "feedback",
+    "replacement": "phản hồi",
+    "enabled": true
+  },
+  {
+    "source": "inbox",
+    "replacement": "nhắn tin",
+    "enabled": true
+  },
+  {
+    "source": "comment",
+    "replacement": "bình luận",
+    "enabled": true
+  },
+  {
+    "source": "story",
+    "replacement": "sờ to ri",
+    "enabled": true
+  },
+  {
+    "source": "check-in",
+    "replacement": "chếch in",
+    "enabled": true
+  },
+  {
+    "source": "checkin",
+    "replacement": "chếch in",
+    "enabled": true
+  },
+  {
+    "source": "skincare",
+    "replacement": "dưỡng da",
+    "enabled": true
+  },
+  {
+    "source": "makeup",
+    "replacement": "trang điểm",
+    "enabled": true
+  },
+  {
+    "source": "outfit",
+    "replacement": "đồ mặc",
+    "enabled": true
+  },
+  {
+    "source": "bestie",
+    "replacement": "bạn thân",
+    "enabled": true
+  },
+  {
+    "source": "parttime",
+    "replacement": "làm bán thời gian",
+    "enabled": true
+  },
+  {
+    "source": "fulltime",
+    "replacement": "làm toàn thời gian",
+    "enabled": true
+  },
+  {
+    "source": "intern",
+    "replacement": "thực tập sinh",
+    "enabled": true
+  },
+  {
+    "source": "mess",
+    "replacement": "tin nhắn",
+    "enabled": true
+  },
+  {
+    "source": "messenger",
+    "replacement": "tin nhắn",
+    "enabled": true
+  },
+  {
+    "source": "viral",
+    "replacement": "vai rồ",
+    "enabled": true
+  },
+  {
+    "source": "clip",
+    "replacement": "cờ líp",
+    "enabled": true
+  },
+  {
+    "source": "trend",
+    "replacement": "chen",
+    "enabled": true
+  },
+  {
+    "source": "homestay",
+    "replacement": "hôm sờ tây",
+    "enabled": true
+  },
+  {
+    "source": "thank u",
+    "replacement": "cảm ơn bạn",
+    "enabled": true
+  },
+  {
+    "source": "cgi",
+    "replacement": "cái gì",
+    "enabled": true
+  },
+  {
+    "source": "cgì",
+    "replacement": "cái gì",
+    "enabled": true
+  },
+  {
+    "source": "kbt",
+    "replacement": "không biết",
+    "enabled": true
+  },
+  {
+    "source": "kobt",
+    "replacement": "không biết",
+    "enabled": true
+  },
+  {
+    "source": "khỉu",
+    "replacement": "không hiểu",
+    "enabled": true
+  },
+  {
+    "source": "khiu",
+    "replacement": "không hiểu",
+    "enabled": true
+  },
+  {
+    "source": "ksao",
+    "replacement": "không sao",
+    "enabled": true
+  },
+  {
+    "source": "ks",
+    "replacement": "không sao",
+    "enabled": true
+  },
+  {
+    "source": "lsao",
+    "replacement": "làm sao",
+    "enabled": true
+  },
+  {
+    "source": "tsao",
+    "replacement": "tại sao",
+    "enabled": true
+  },
+  {
+    "source": "tại s",
+    "replacement": "tại sao",
+    "enabled": true
+  },
+  {
+    "source": "s z",
+    "replacement": "sao vậy",
+    "enabled": true
+  },
+  {
+    "source": "s v",
+    "replacement": "sao vậy",
+    "enabled": true
+  },
+  {
+    "source": "gì z",
+    "replacement": "gì vậy",
+    "enabled": true
+  },
+  {
+    "source": "gì v",
+    "replacement": "gì vậy",
+    "enabled": true
+  },
+  {
+    "source": "j z",
+    "replacement": "gì vậy",
+    "enabled": true
+  },
+  {
+    "source": "j v",
+    "replacement": "gì vậy",
+    "enabled": true
+  },
+  {
+    "source": "k đc",
+    "replacement": "không được",
+    "enabled": true
+  },
+  {
+    "source": "ko đc",
+    "replacement": "không được",
+    "enabled": true
+  },
+  {
+    "source": "k dc",
+    "replacement": "không được",
+    "enabled": true
+  },
+  {
+    "source": "ko dc",
+    "replacement": "không được",
+    "enabled": true
+  },
+  {
+    "source": "đc k",
+    "replacement": "được không",
+    "enabled": true
+  },
+  {
+    "source": "đc ko",
+    "replacement": "được không",
+    "enabled": true
+  },
+  {
+    "source": "dc k",
+    "replacement": "được không",
+    "enabled": true
+  },
+  {
+    "source": "dc ko",
+    "replacement": "được không",
+    "enabled": true
+  },
+  {
+    "source": "kphai",
+    "replacement": "không phải",
+    "enabled": true
+  },
+  {
+    "source": "kco",
+    "replacement": "không có",
+    "enabled": true
+  },
+  {
+    "source": "kthể",
+    "replacement": "không thể",
+    "enabled": true
+  },
+  {
+    "source": "bjo",
+    "replacement": "bây giờ",
+    "enabled": true
+  },
+  {
+    "source": "bgio",
+    "replacement": "bây giờ",
+    "enabled": true
+  },
+  {
+    "source": "bgiờ",
+    "replacement": "bây giờ",
+    "enabled": true
+  },
+  {
+    "source": "hqa",
+    "replacement": "hôm qua",
+    "enabled": true
+  },
+  {
+    "source": "hny",
+    "replacement": "hôm nay",
+    "enabled": true
+  },
+  {
+    "source": "hm nay",
+    "replacement": "hôm nay",
+    "enabled": true
+  },
+  {
+    "source": "hm qua",
+    "replacement": "hôm qua",
+    "enabled": true
+  },
+  {
+    "source": "hm trc",
+    "replacement": "hôm trước",
+    "enabled": true
+  },
+  {
+    "source": "bữa trc",
+    "replacement": "bữa trước",
+    "enabled": true
+  },
+  {
+    "source": "đợt trc",
+    "replacement": "đợt trước",
+    "enabled": true
+  },
+  {
+    "source": "hồi trc",
+    "replacement": "hồi trước",
+    "enabled": true
+  },
+  {
+    "source": "lúc trc",
+    "replacement": "lúc trước",
+    "enabled": true
+  },
+  {
+    "source": "mik",
+    "replacement": "mình",
+    "enabled": true
+  },
+  {
+    "source": "mjh",
+    "replacement": "mình",
+    "enabled": true
+  },
+  {
+    "source": "mjnh",
+    "replacement": "mình",
+    "enabled": true
+  },
+  {
+    "source": "tụi t",
+    "replacement": "tụi tao",
+    "enabled": true
+  },
+  {
+    "source": "bọn t",
+    "replacement": "bọn tao",
+    "enabled": true
+  },
+  {
+    "source": "thg b",
+    "replacement": "thằng bạn",
+    "enabled": true
+  },
+  {
+    "source": "con b",
+    "replacement": "con bạn",
+    "enabled": true
+  },
+  {
+    "source": "nhỏ b",
+    "replacement": "nhỏ bạn",
+    "enabled": true
+  },
+  {
+    "source": "đứa b",
+    "replacement": "đứa bạn",
+    "enabled": true
+  },
+  {
+    "source": "ngừi",
+    "replacement": "người",
+    "enabled": true
+  },
+  {
+    "source": "ngi",
+    "replacement": "người",
+    "enabled": true
+  },
+  {
+    "source": "ng ta",
+    "replacement": "người ta",
+    "enabled": true
+  },
+  {
+    "source": "m.n",
+    "replacement": "mọi người",
+    "enabled": true
+  },
+  {
+    "source": "n.y",
+    "replacement": "người yêu",
+    "enabled": true
+  },
+  {
+    "source": "n.y.c",
+    "replacement": "người yêu cũ",
+    "enabled": true
+  },
+  {
+    "source": "dzậy",
+    "replacement": "vậy",
+    "enabled": true
+  },
+  {
+    "source": "zậy",
+    "replacement": "vậy",
+    "enabled": true
+  },
+  {
+    "source": "nhm",
+    "replacement": "nhưng mà",
+    "enabled": true
+  },
+  {
+    "source": "cux",
+    "replacement": "cũng",
+    "enabled": true
+  },
+  {
+    "source": "thui",
+    "replacement": "thôi",
+    "enabled": true
+  },
+  {
+    "source": "thoi",
+    "replacement": "thôi",
+    "enabled": true
+  },
+  {
+    "source": "xg",
+    "replacement": "xong",
+    "enabled": true
+  },
+  {
+    "source": "pải",
+    "replacement": "phải",
+    "enabled": true
+  },
+  {
+    "source": "phãi",
+    "replacement": "phải",
+    "enabled": true
+  },
+  {
+    "source": "qá trời",
+    "replacement": "quá trời",
+    "enabled": true
+  },
+  {
+    "source": "ckỳ",
+    "replacement": "cực kỳ",
+    "enabled": true
+  },
+  {
+    "source": "mxh",
+    "replacement": "mạng xã hội",
+    "enabled": true
+  },
+  {
+    "source": "btvn",
+    "replacement": "bài tập về nhà",
+    "enabled": true
+  },
+  {
+    "source": "btập",
+    "replacement": "bài tập",
+    "enabled": true
+  },
+  {
+    "source": "csgt",
+    "replacement": "cảnh sát giao thông",
+    "enabled": true
+  },
+  {
+    "source": "bhxh",
+    "replacement": "bảo hiểm xã hội",
+    "enabled": true
+  },
+  {
+    "source": "bhyt",
+    "replacement": "bảo hiểm y tế",
+    "enabled": true
+  },
+  {
+    "source": "ntin",
+    "replacement": "nhắn tin",
+    "enabled": true
+  },
+  {
+    "source": "tnhắn",
+    "replacement": "tin nhắn",
+    "enabled": true
+  },
+  {
+    "source": "đthoại",
+    "replacement": "điện thoại",
+    "enabled": true
+  },
+  {
+    "source": "đchỉ",
+    "replacement": "địa chỉ",
+    "enabled": true
+  },
+  {
+    "source": "ttin",
+    "replacement": "thông tin",
+    "enabled": true
+  },
+  {
+    "source": "in4",
+    "replacement": "thông tin",
+    "enabled": true
+  },
+  {
+    "source": "info",
+    "replacement": "thông tin",
+    "enabled": true
+  },
+  {
+    "source": "ckhoản",
+    "replacement": "chuyển khoản",
+    "enabled": true
+  },
+  {
+    "source": "ttoán",
+    "replacement": "thanh toán",
+    "enabled": true
+  },
+  {
+    "source": "ksạn",
+    "replacement": "khách sạn",
+    "enabled": true
+  },
+  {
+    "source": "sthị",
+    "replacement": "siêu thị",
+    "enabled": true
+  },
+  {
+    "source": "gđốc",
+    "replacement": "giám đốc",
+    "enabled": true
+  },
+  {
+    "source": "hphúc",
+    "replacement": "hạnh phúc",
+    "enabled": true
+  },
+  {
+    "source": "kchịu",
+    "replacement": "khó chịu",
+    "enabled": true
+  },
+  {
+    "source": "dchịu",
+    "replacement": "dễ chịu",
+    "enabled": true
+  },
+  {
+    "source": "tsữa",
+    "replacement": "trà sữa",
+    "enabled": true
+  },
+  {
+    "source": "cphe",
+    "replacement": "cà phê",
+    "enabled": true
+  },
+  {
+    "source": "bmì",
+    "replacement": "bánh mì",
+    "enabled": true
+  },
+  {
+    "source": "ccư",
+    "replacement": "chung cư",
+    "enabled": true
+  },
+  {
+    "source": "vloz",
+    "replacement": "vãi luôn",
+    "enabled": true
+  },
+  {
+    "source": "vlz",
+    "replacement": "vãi luôn",
+    "enabled": true
+  },
+  {
+    "source": "vcđ",
+    "replacement": "vãi chưởng",
+    "enabled": true
+  },
+  {
+    "source": "vđ",
+    "replacement": "vãi chưởng",
+    "enabled": true
+  },
+  {
+    "source": "clgt",
+    "replacement": "cái gì thế",
+    "enabled": true
+  },
+  {
+    "source": "đb",
+    "replacement": "đầu bò",
+    "enabled": true
+  },
+  {
+    "source": "idc",
+    "replacement": "kệ luôn",
+    "enabled": true
+  },
+  {
+    "source": "fyi",
+    "replacement": "cho bạn biết",
+    "enabled": true
+  },
+  {
+    "source": "tysm",
+    "replacement": "cảm ơn nhiều",
+    "enabled": true
+  },
+  {
+    "source": "tyvm",
+    "replacement": "cảm ơn nhiều",
+    "enabled": true
+  },
+  {
+    "source": "ez",
+    "replacement": "dễ ợt",
+    "enabled": true
+  },
+  {
+    "source": "delulu",
+    "replacement": "ảo tưởng",
+    "enabled": true
+  },
+  {
+    "source": "slay",
+    "replacement": "cháy phố",
+    "enabled": true
+  },
+  {
+    "source": "pick me",
+    "replacement": "thích gây chú ý",
+    "enabled": true
+  },
+  {
+    "source": "acc clone",
+    "replacement": "tài khoản phụ",
+    "enabled": true
+  },
+  {
+    "source": "seeding",
+    "replacement": "cài cắm",
+    "enabled": true
+  },
+  {
+    "source": "unfriend",
+    "replacement": "hủy kết bạn",
+    "enabled": true
+  },
+  {
+    "source": "block",
+    "replacement": "chặn",
+    "enabled": true
+  },
+  {
+    "source": "bff",
+    "replacement": "bạn thân",
+    "enabled": true
+  },
+  {
+    "source": "bcuoi",
+    "replacement": "buồn cười",
+    "enabled": true
+  },
+  {
+    "source": "qus",
+    "replacement": "quá",
+    "enabled": true
+  },
+  {
+    "source": "quý dị",
+    "replacement": "quý vị",
+    "enabled": true
+  },
+  {
+    "source": "máy pay",
+    "replacement": "máy bay",
+    "enabled": true
+  },
+  {
+    "source": "i chang",
+    "replacement": "y chang",
+    "enabled": true
+  },
+  {
+    "source": "ông í",
+    "replacement": "ông ấy",
+    "enabled": true
+  },
+  {
+    "source": "bà í",
+    "replacement": "bà ấy",
+    "enabled": true
+  },
+  {
+    "source": "anh í",
+    "replacement": "anh ấy",
+    "enabled": true
+  },
+  {
+    "source": "chị í",
+    "replacement": "chị ấy",
+    "enabled": true
+  },
+  {
+    "source": "em í",
+    "replacement": "em ấy",
+    "enabled": true
+  },
+  {
+    "source": "nó í",
+    "replacement": "nó ấy",
+    "enabled": true
+  },
+  {
+    "source": "pà",
+    "replacement": "bà",
+    "enabled": true
+  }
+]

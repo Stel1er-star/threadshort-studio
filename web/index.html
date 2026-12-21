@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThreadShort Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-icon" id="sidebar-brand-icon">@</div>
+        <div>
+          <div class="brand-name" id="sidebar-brand-name">ThreadShort</div>
+          <div class="brand-sub">Studio Desktop</div>
+        </div>
+      </div>
+
+      <div class="channel-box">
+        <label class="micro-label">KÊNH ĐANG CHỌN</label>
+        <select id="active-channel" class="select-clean"></select>
+      </div>
+
+      <div class="nav-group">
+        <div class="micro-label">QUY TRÌNH</div>
+        <button class="nav-item active" data-tab="crawl">
+          <span>🔥 Săn bài hot</span>
+          <span class="nav-pill" id="nav-pill-crawl">0</span>
+        </button>
+        <button class="nav-item" data-tab="studio">
+          <span>🎬 Dựng video</span>
+        </button>
+        <button class="nav-item" data-tab="videos">
+          <span>✅ Duyệt video</span>
+          <span class="nav-pill" id="nav-pill-videos">0</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="micro-label">TÀI NGUYÊN</div>
+        <button class="nav-item" data-tab="assets">
+          <span>🗂️ Kho tư liệu</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <span>⚙️ Cài đặt</span>
+        </button>
+      </div>
+
+      <div class="sidebar-foot">
+        <span class="status-dot"></span>
+        <span>Sẵn sàng hoạt động</span>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+      <!-- VIEW 1: SĂN BÀI HOT & DUYỆT -->
+      <section id="tab-crawl" class="view active">
+        <div class="page-header">
+          <div>
+            <h1>Săn bài hot & Tự động duyệt</h1>
+            <p class="sub-stats">
+              Tổng <strong id="kpi-total">0</strong> ·
+              <span class="c-safe">An toàn <strong id="kpi-approved">0</strong></span> ·
+              <span class="c-warn">Cần duyệt <strong id="kpi-review">0</strong></span> ·
+              <span class="c-bad">Đã chặn <strong id="kpi-rejected">0</strong></span> ·
+              <span class="c-used">Đã dựng <strong id="kpi-used">0</strong></span>
+            </p>
+          </div>
+        </div>
+
+        <div class="surface">
+          <div class="crawl-bar">
+            <select id="crawl-niche" class="select-clean" style="width:230px;"></select>
+            <input id="crawl-queries" type="text" class="input-clean" placeholder="Từ khóa riêng (tùy chọn, cách nhau dấu phẩy)..." />
+            <button id="btn-toggle-crawl-filters" class="btn ghost">⚙️ Bộ lọc</button>
+            <button id="btn-start-crawl" class="btn primary">🔥 Quét bài mới</button>
+          </div>
+          <div class="trend-strip">
+            <span class="muted-xs" style="white-space:nowrap;">🔥 Trend nhanh:</span>
+            <div id="trend-chips" class="trend-chips"></div>
+          </div>
+
+          <div id="crawl-filters-drawer" class="drawer hidden">
+            <div class="grid-3">
+              <label class="field">
+                <span>Tim tối thiểu</span>
+                <input id="crawl-min-likes" type="number" value="80" min="0" class="input-clean" />
+              </label>
+              <label class="field">
+                <span>Bình luận tối thiểu</span>
+                <input id="crawl-min-replies" type="number" value="8" min="0" class="input-clean" />
+              </label>
+              <label class="field">
+                <span>Chế độ kiểm duyệt</span>
+                <select id="crawl-mod-mode" class="select-clean">
+                  <option value="euphemism" selected>Lách nhạy cảm (Giữ hết cmt gắt/18+, tự nói lái)</option>
+                  <option value="raw">Lấy hết nguyên bản (Chỉ chặn spam/cờ bạc, giữ nguyên chữ)</option>
+                  <option value="balanced">Vừa (Chặn 18+, tự làm mềm từ lóng)</option>
+                  <option value="strict">Chặt (Chặn 18+, chỉ giữ nội dung lành mạnh)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Tự kéo Top Comment (Top N bài)</span>
+                <input id="crawl-auto-cmts" type="number" value="5" min="0" max="12" class="input-clean" />
+              </label>
+              <label class="field check-field" style="grid-column: span 2;">
+                <input id="crawl-vn-only" type="checkbox" checked />
+                <span>Chỉ giữ bài Tiếng Việt (loại bài ngoại ngữ khi săn Threads VN)</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="crawl-progress-wrap" class="progress-wrap hidden">
+            <div class="progress-track"><div id="crawl-progress-fill" class="progress-fill"></div></div>
+            <div id="crawl-progress-text" class="muted-xs">Đang quét...</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="segmented">
+            <button class="seg-btn queue-filter hidden" data-filter="latest">🆕 Vừa quét (<span id="latest-crawl-count">0</span>)</button>
+            <button class="seg-btn queue-filter active" data-filter="fresh">✨ Chưa dùng</button>
+            <button class="seg-btn queue-filter" data-filter="needs_review">⚠️ Cần duyệt</button>
+            <button class="seg-btn queue-filter" data-filter="used">🎬 Đã dựng</button>
+            <button class="seg-btn queue-filter" data-filter="rejected">❌ Đã chặn</button>
+            <button class="seg-btn queue-filter" data-filter="all">Tất cả</button>
+          </div>
+          <div class="toolbar-right">
+            <button id="btn-batch-render" class="btn primary small hidden">⚡ Render đã chọn (<span id="batch-count">0</span>)</button>
+            <select id="queue-niche-filter" class="select-clean compact" style="width:165px;">
+              <option value="all">Tất cả chủ đề</option>
+            </select>
+            <input id="queue-search" type="search" class="input-clean compact" placeholder="🔍 Tìm bài..." style="width:155px;" />
+            <select id="queue-sort" class="select-clean compact">
+              <option value="newest">🆕 Mới cào nhất</option>
+              <option value="viral_score">🔥 Điểm Viral cao nhất</option>
+              <option value="likes">♥ Nhiều Tim nhất</option>
+              <option value="replies">💬 Nhiều Bình luận nhất</option>
+            </select>
+            <button id="btn-refresh-queue" class="btn ghost small" title="Làm mới danh sách">🔄</button>
+          </div>
+        </div>
+
+        <div id="batch-progress-wrap" class="surface progress-wrap hidden" style="padding:12px 16px;">
+          <div class="progress-track"><div id="batch-progress-fill" class="progress-fill"></div></div>
+          <div id="batch-progress-text" class="muted-xs">Đang render hàng loạt...</div>
+        </div>
+
+        <div id="queue-list" class="queue-list"></div>
+      </section>
+
+      <!-- VIEW 2: STUDIO DỰNG VIDEO -->
+      <section id="tab-studio" class="view">
+        <div class="studio-split">
+          <!-- LEFT EDITOR -->
+          <div class="studio-left">
+            <div class="surface">
+              <div class="source-bar">
+                <input id="scrape-url" type="text" class="input-clean" placeholder="Dán link Threads, Facebook, Bilibili, YouTube hoặc X..." />
+                <button id="btn-scrape" class="btn secondary">Lấy bài</button>
+                <select id="sel-demo-quick" class="select-clean" style="width:205px;">
+                  <option value="">Mẫu nhanh...</option>
+                  <option value="threads_stack_meme">🏆 Secret Diary Xếp Chồng + Meme</option>
+                  <option value="comment_chain_twist">🔥 Phản Dame / Plot Twist (DK)</option>
+                  <option value="meme_rapid_list">🤣 List Meme Nhanh (Reels)</option>
+                  <option value="threads_funny">😂 Threads Hài + Meme</option>
+                  <option value="threads_drama_chat">💬 Drama Tin Nhắn</option>
+                  <option value="threads_emotional">🌙 Tâm Sự Cảm Động</option>
+                  <option value="threads_photo_roast">📸 Chấm Điểm / Roast</option>
+                  <option value="x_cn_translate">🇨🇳 X Translated from CN</option>
+                </select>
+                <button id="btn-toggle-manual" class="btn ghost">✏️ Nhập tay</button>
+                <button id="btn-toggle-batch" class="btn ghost" title="Chạy lô tự động nhiều link Threads cùng lúc">⚡ Chạy lô</button>
+              </div>
+              <div id="scrape-status" class="muted-xs" style="margin-top:6px;"></div>
+
+              <div id="batch-drawer" class="drawer hidden">
+                <div class="muted-xs" style="margin-bottom:6px;"><strong>⚡ Chạy lô nhiều link (Batch Queue):</strong> dán mỗi dòng 1 link Threads / YouTube / Facebook (tối đa 15 link), bấm chạy là Studio tự lấy bài + chọn meme/SFX + xuất hàng loạt vào mục <strong>Duyệt video</strong>.</div>
+                <textarea id="batch-urls" rows="4" class="input-clean" placeholder="https://www.threads.com/@user1/post/...&#10;https://www.threads.com/@user2/post/..."></textarea>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;">
+                  <span id="batch-status" class="muted-xs"></span>
+                  <button id="btn-start-batch" class="btn primary small">🚀 Chạy hàng loạt</button>
+                </div>
+              </div>
+
+              <div id="manual-drawer" class="drawer hidden">
+                <textarea id="raw-input" rows="4" class="input-clean" placeholder="Dòng 1: Nội dung bài chính&#10;Các dòng sau: Top comment (hoặc Nam: ... / Nữ: ... cho tin nhắn)"></textarea>
+                <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+                  <button id="btn-director" class="btn primary small">✨ Lên kịch bản & Chọn Meme</button>
+                </div>
+              </div>
+
+              <div class="style-strip">
+                <select id="sel-mood" class="select-clean compact" title="Đổi kiểu dựng / Form video"></select>
+                <select id="sel-theme" class="select-clean compact" style="width:120px;">
+                  <option value="light">Light Card</option>
+                  <option value="dark">Dark Card</option>
+                </select>
+                <select id="sel-subtitle" class="select-clean compact" style="width:165px;">
+                  <option value="tiktok_pop">Phụ đề TikTok Pop</option>
+                  <option value="emotional_soft">Phụ đề Mềm mại</option>
+                  <option value="off">Tắt phụ đề</option>
+                </select>
+                <select id="sel-card-pos" class="select-clean compact" style="width:132px;" title="Vị trí đặt thẻ trên nền">
+                  <option value="auto">Thẻ: Tự động</option>
+                  <option value="top">Thẻ: Trên cùng</option>
+                  <option value="center">Thẻ: Giữa</option>
+                  <option value="bottom">Thẻ: Dưới</option>
+                </select>
+                <select id="sel-card-anim" class="select-clean compact" style="width:142px;" title="Hiệu ứng xuất hiện thẻ">
+                  <option value="auto">Hiệu ứng: Tự động</option>
+                  <option value="pop">Pop-in bật nảy</option>
+                  <option value="slide">Trượt ngang Slide</option>
+                  <option value="fade">Mờ dần Fade</option>
+                  <option value="none">Đứng yên (Tĩnh)</option>
+                </select>
+                <button id="btn-toggle-style-more" class="btn ghost small">⚙️ Chi tiết</button>
+              </div>
+
+              <div class="hook-bar">
+                <span class="muted-xs" style="white-space:nowrap;">⚡ <strong>Hook 2s đầu:</strong></span>
+                <input id="inp-hook-banner" type="text" class="input-clean compact" placeholder="VD: Đọc tới cmt cuối mới sảng 😭 (để trống nếu không cần banner)" />
+                <button id="btn-suggest-hook" type="button" class="btn secondary small" title="Gợi ý câu Hook giật tít hợp nội dung">✨ Gợi ý</button>
+                <button id="btn-clear-hook" type="button" class="btn ghost small" title="Xóa Hook">✕</button>
+              </div>
+
+              <!-- CUSTOM LOGO & WATERMARK BAR RIGHT IN STUDIO -->
+              <div class="studio-logo-bar">
+                <div class="studio-logo-row">
+                  <div id="logo-preview-wrap" class="logo-preview-badge" title="Xem trước Logo góc trên trái video">N</div>
+                  <div class="studio-logo-controls">
+                    <div class="studio-logo-inputs">
+                      <input id="inp-watermark" type="text" value="NẮNG THREADS" class="input-clean compact" placeholder="Tên kênh (để trống nếu chỉ hiện ảnh logo)" />
+                      <select id="sel-watermark-style" class="select-clean compact" style="width:142px;" title="Kiểu hiển thị Logo trên video">
+                        <option value="circle">⭕ Logo tròn</option>
+                        <option value="original">🖼️ Logo PNG gốc</option>
+                        <option value="none">🚫 Ẩn logo</option>
+                      </select>
+                      <input id="inp-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+                      <button id="btn-upload-logo" type="button" class="btn secondary small" style="white-space:nowrap;">📤 Đổi ảnh Logo</button>
+                      <button id="btn-clear-logo" type="button" class="btn ghost small hidden" title="Bỏ ảnh logo riêng, dùng chữ cái mặc định">✕ Bỏ ảnh</button>
+                    </div>
+                    <div id="studio-logo-strip" class="studio-logo-strip hidden"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- VISUAL BACKGROUND PICKER RIGHT IN STUDIO -->
+              <div class="studio-bg-bar">
+                <div class="studio-bg-head">
+                  <span class="muted-xs">🎮 <strong>Video Nền 9:16:</strong> <span id="active-bg-label">Tự động theo Mood</span></span>
+                  <button id="btn-open-bg-creator-studio" type="button" class="btn secondary small" style="padding:3px 10px;font-size:11.5px;">✨ Tạo nền riêng</button>
+                </div>
+                <select id="sel-bg" class="hidden"><option value="">Tự động theo Mood</option></select>
+                <div id="studio-bg-strip" class="studio-bg-strip"></div>
+              </div>
+
+              <!-- OPT-IN PRIVACY / NAME MASKING BAR (OFF BY DEFAULT) -->
+              <div class="studio-privacy-bar">
+                <div class="privacy-row">
+                  <span class="muted-xs" style="font-weight:700;color:#e2e8f0;">🙈 Che tên (tùy chọn):</span>
+                  <label class="priv-chk" title="Tùy chọn che tên & avatar người đăng bài gốc (mặc định tắt)">
+                    <input id="chk-hide-post-author" type="checkbox" />
+                    <span>Che tên chủ bài</span>
+                  </label>
+                  <label class="priv-chk" title="Tùy chọn che tên & avatar những người bình luận (mặc định tắt)">
+                    <input id="chk-hide-cmt-authors" type="checkbox" />
+                    <span>Che tên người comment</span>
+                  </label>
+                  <label class="priv-chk" title="Tùy chọn che @tag & tên người được nhắc bên trong nội dung comment (cả trên thẻ lẫn giọng đọc)">
+                    <input id="chk-hide-mentions" type="checkbox" />
+                    <span>Che tên / @tag trong comment</span>
+                  </label>
+                  <select id="sel-mask-style" class="select-clean compact" style="width:158px;margin-left:auto;" title="Chọn kiểu che khi bật tùy chọn che tên">
+                    <option value="blur">🌫️ Làm mờ (Blur)</option>
+                    <option value="anonymous">👤 Đổi thành Ẩn danh</option>
+                    <option value="stars">✳️ Dấu sao (a***z)</option>
+                  </select>
+                </div>
+                <div id="privacy-custom-row" class="privacy-custom-row hidden">
+                  <span class="muted-xs">Che thêm tên riêng (phẩy):</span>
+                  <input id="inp-custom-mask-names" type="text" class="input-clean compact" style="flex:1;min-width:180px;" placeholder="VD: Minh, Linh, Tuấn... (để trống = tự nhận diện @tag & họ tên trong comment)" />
+                </div>
+              </div>
+
+              <!-- AUTO vs MANUAL MEME & SFX CONTROL BAR -->
+              <div class="studio-privacy-bar studio-meme-mode-bar">
+                <div class="privacy-row">
+                  <span class="muted-xs" style="font-weight:700;color:#e2e8f0;">🎭 Chế độ Meme &amp; SFX:</span>
+                  <label class="priv-chk" title="Bật = tự động chèn meme theo ngữ cảnh khi lấy bài. Tắt = chế độ thủ công, tự chọn từng cảnh">
+                    <input id="chk-auto-meme" type="checkbox" checked />
+                    <span>🤖 Tự động Meme</span>
+                  </label>
+                  <label class="priv-chk" title="Bật = tự động thêm âm thanh SFX (pop, vine boom, fbi...). Tắt = thủ công, chỉ phát SFX bạn tự chọn">
+                    <input id="chk-auto-sfx" type="checkbox" checked />
+                    <span>🔔 Tự động SFX</span>
+                  </label>
+                  <label class="priv-chk" title="Bật = tự động chặn comment/rep quảng cáo, tự rep bán hàng (seeding), lọc rep nhạt/ít tim (tắt sẵn để bạn tùy chọn bật thêm)">
+                    <input id="chk-smart-cmt-filter" type="checkbox" checked />
+                    <span>🛡️ Lọc QC &amp; Rep thông minh</span>
+                  </label>
+                  <span id="meme-mode-badge" class="pill fresh" style="font-size:11px;">🤖 Tự động</span>
+                  <div style="display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;">
+                    <button id="btn-clear-all-meme-sfx" type="button" class="btn ghost small" style="padding:3px 9px;font-size:11.5px;color:#fca5a5;" title="Xóa hết mọi Meme & SFX đang gắn trên tất cả cảnh để bạn tự chọn thủ công">🧹 Xóa hết Meme &amp; SFX</button>
+                    <button id="btn-auto-suggest-meme-sfx" type="button" class="btn secondary small" style="padding:3px 9px;font-size:11.5px;" title="Tự động gợi ý lại Meme & SFX phù hợp ngữ cảnh cho kịch bản hiện tại">✨ Tự gợi ý lại</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="style-more-drawer" class="drawer hidden">
+                <div class="grid-2">
+                  <label class="field">
+                    <span>Ngôn ngữ TTS</span>
+                    <select id="sel-lang" class="select-clean">
+                      <option value="vi">Tiếng Việt</option>
+                      <option value="en">English</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Nhạc nền (BGM)</span>
+                    <select id="sel-bgm" class="select-clean">
+                      <option value="">Tự động theo Mood</option>
+                      <option value="none">🔇 Tắt nhạc nền</option>
+                    </select>
+                  </label>
+                  <label class="field check-field" style="grid-column: span 2; padding-top: 6px;">
+                    <input id="chk-auto-trim" type="checkbox" checked />
+                    <span>⚡ Tự cắt khoảng lặng thừa của giọng đọc (nhịp nhanh cuốn kiểu CapCut)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="scenes-head">
+              <h2>Kịch bản từng cảnh <span id="scene-count" class="pill-count">0</span></h2>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button id="btn-open-online-sfx" class="btn ghost small" title="Mở kho âm thanh meme Việt Nam, Quốc tế & Open-Source GitHub">🔊 Kho SFX Online</button>
+                <button id="btn-ocr-all-scenes" class="btn secondary small" title="Chủ động quét và đọc chữ / đoạn chat bên trong tất cả ảnh đính kèm">📷 Đọc tất cả ảnh</button>
+                <button id="btn-apply-abbreviations" class="btn ghost small" title="Chuẩn hóa từ viết tắt trong lời đọc TTS của kịch bản">🔤 Dịch viết tắt TTS</button>
+                <button id="btn-apply-euphemisms" class="btn secondary small" title="Đổi các từ nhạy cảm trong kịch bản sang từ nói lái">🎭 Lách từ nhạy cảm</button>
+                <button id="btn-add-scene" class="btn ghost small">+ Thêm cảnh</button>
+              </div>
+            </div>
+            <div id="scenes-list" class="scenes-list"></div>
+          </div>
+
+          <!-- RIGHT PHONE PREVIEW -->
+          <div class="studio-right">
+            <div class="surface sticky-box">
+              <div class="phone-frame">
+                <video id="video-player" class="hidden" controls playsinline></video>
+                <video id="bg-preview-video" class="hidden" muted loop playsinline autoplay></video>
+                <div id="bg-preview-tag" class="bg-preview-tag hidden">🎮 Nền đang chọn</div>
+                <div id="phone-empty" class="phone-empty">
+                  <div style="font-size:28px;margin-bottom:6px;">🎬</div>
+                  <div>Video 9:16 xem trước</div>
+                  <div class="muted-xs">Chọn nền bên trái hoặc bấm Xuất Video</div>
+                </div>
+              </div>
+
+              <button id="btn-render" class="btn primary full-btn" style="margin-top:12px;">🚀 Xuất Video MP4</button>
+
+              <div id="render-progress-wrap" class="progress-wrap hidden">
+                <div class="progress-track"><div id="render-progress-fill" class="progress-fill"></div></div>
+                <div id="render-progress-text" class="muted-xs">Đang chuẩn bị...</div>
+              </div>
+
+              <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+                <input id="inp-title" type="text" class="input-clean" placeholder="Tiêu đề video..." />
+                <div style="display:flex;gap:6px;">
+                  <input id="inp-caption" type="text" class="input-clean" placeholder="Caption & Hashtags..." />
+                  <button id="btn-copy-studio-cap" class="btn ghost small" title="Copy Caption">📋</button>
+                </div>
+                <a id="btn-download" class="btn secondary full-btn hidden" download>⬇️ Tải Video MP4</a>
+                <button id="btn-trim-exported" type="button" class="btn ghost full-btn hidden" title="Cắt ngắn video vừa xuất ra nếu quá dài">✂️ Cắt ngắn video này</button>
+                <a id="btn-download-cover" class="btn ghost full-btn hidden" target="_blank" download>🖼️ Tải Ảnh Bìa Cover 9:16</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: DUYỆT VIDEO -->
+      <section id="tab-videos" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Hộp duyệt video thành phẩm</h1>
+            <p class="sub-stats">Kiểm tra video đã render, copy caption và duyệt trước khi đăng kênh</p>
+          </div>
+          <div class="toolbar-right">
+            <div class="segmented">
+              <button class="seg-btn vid-filter active" data-vfilter="all">Tất cả</button>
+              <button class="seg-btn vid-filter" data-vfilter="pending_approval">⏳ Chờ duyệt</button>
+              <button class="seg-btn vid-filter" data-vfilter="approved">✅ Đã duyệt</button>
+              <button class="seg-btn vid-filter" data-vfilter="rejected">❌ Đã loại</button>
+            </div>
+            <button id="btn-refresh-videos" class="btn ghost small">🔄</button>
+          </div>
+        </div>
+        <div id="videos-grid" class="videos-grid"></div>
+      </section>
+
+      <!-- VIEW 4: KHO TƯ LIỆU -->
+      <section id="tab-assets" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Kho tư liệu (Meme, Nền, Nhạc)</h1>
+            <p class="sub-stats">Tất cả tài nguyên sẵn có và file của bạn</p>
+          </div>
+          <div class="toolbar-right">
+            <div class="segmented">
+              <button class="seg-btn asset-tab active" data-atab="memes">🎭 Meme</button>
+              <button class="seg-btn asset-tab" data-atab="bgs">🎮 Video nền</button>
+              <button class="seg-btn asset-tab" data-atab="audio">🎵 Nhạc & SFX</button>
+            </div>
+            <button id="btn-open-clipper" class="btn secondary small">✂️ Cắt Meme / BGM</button>
+            <button id="btn-open-bg-creator" class="btn secondary small">✨ Tạo nền riêng</button>
+            <button id="btn-open-upload" class="btn primary small">+ Tải lên</button>
+          </div>
+        </div>
+
+        <div id="asset-pane-memes" class="asset-pane active">
+          <!-- ONLINE VIRAL MEME VIDEO LIBRARY (GIPHY KEYLESS) -->
+          <div class="surface" style="margin-bottom:14px;">
+            <div class="scenes-head" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h2>🌐 Kho Video Meme Online (Miễn phí · Không cần API Key)</h2>
+                <p class="subtitle">Tìm hàng nghìn video meme phản ứng từ GIPHY — di chuột xem chạy thử, bấm 1 phát lưu thẳng vào kho Meme</p>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span class="muted-xs">SFX mặc định khi lưu:</span>
+                <select id="sel-online-meme-sfx" class="select-clean compact" style="width:140px;">
+                  <option value="vine_boom">💥 vine_boom</option>
+                  <option value="bruh">🗿 bruh</option>
+                  <option value="pop">🫧 pop</option>
+                  <option value="emotional_damage">💔 emotional_damage</option>
+                  <option value="bonk">🔨 bonk</option>
+                  <option value="sad_violin">🎻 sad_violin</option>
+                  <option value="oi_doi_oi">🇻🇳 oi_doi_oi</option>
+                  <option value="10_diem">💯 10_diem</option>
+                  <option value="anime_wow">✨ anime_wow</option>
+                  <option value="rizz">😎 rizz</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+              <input id="inp-online-meme-q" type="search" class="input-clean" style="flex:1;min-width:200px;" placeholder="Tìm meme video (VD: cat meme, doge, shocked, crying, clown, sigma, money, spongebob, anime, facepalm...)" />
+              <button id="btn-search-online-meme" type="button" class="btn primary small">🔍 Tìm Meme</button>
+            </div>
+            <div id="online-meme-chips" class="quick-chips" style="margin-bottom:10px;"></div>
+            <div id="online-meme-status" class="muted-xs" style="margin-bottom:8px;"></div>
+            <div id="online-meme-grid" class="online-meme-grid"></div>
+          </div>
+
+          <h2 style="margin:12px 0 8px;">🎭 Kho Meme sẵn có trong máy <span id="local-meme-count" class="pill-count">0</span></h2>
+          <div id="lib-memes" class="asset-grid"></div>
+        </div>
+        <div id="asset-pane-bgs" class="asset-pane"><div id="lib-bgs" class="asset-grid"></div></div>
+        <div id="asset-pane-audio" class="asset-pane">
+          <!-- ONLINE ROYALTY-FREE BGM LIBRARY (INCOMPETECH 1,443 TRACKS + OPENVERSE CC) -->
+          <div class="surface" style="margin-bottom:14px;">
+            <div class="scenes-head" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h2>🎼 Kho Nhạc Nền (BGM) Miễn Phí Online (1,443+ bài · Không cần API Key)</h2>
+                <p class="subtitle">Nhạc nền YouTube/TikTok huyền thoại (Kevin MacLeod Incompetech) + Openverse Lofi/Chill CC — nghe thử &amp; tải 1 chạm</p>
+              </div>
+              <div class="segmented">
+                <button type="button" class="seg-btn bgm-src-tab active" data-bgmsrc="incompetech">🎼 Incompetech (1,443 bài)</button>
+                <button type="button" class="seg-btn bgm-src-tab" data-bgmsrc="openverse">🎧 Openverse Lofi / CC</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center;">
+              <input id="inp-online-bgm-q" type="search" class="input-clean" style="flex:1;min-width:200px;" placeholder="Tìm nhạc nền (VD: sneaky, elevator, piano, lofi, suspense, comedy, dark, upbeat, chill...)" />
+              <select id="sel-online-bgm-mood" class="select-clean compact" style="width:160px;" title="Lọc theo Mood">
+                <option value="all">✨ Tất cả Mood</option>
+                <option value="funny">😂 Hài / Meme</option>
+                <option value="drama">🔥 Drama / Kịch tính</option>
+                <option value="emotional">🌧️ Tâm sự / Piano / Lofi</option>
+              </select>
+              <button id="btn-search-online-bgm" type="button" class="btn primary small">🔍 Tìm nhạc</button>
+            </div>
+            <div id="online-bgm-chips" class="quick-chips" style="margin-bottom:10px;"></div>
+            <div id="online-bgm-status" class="muted-xs" style="margin-bottom:8px;"></div>
+            <div id="online-bgm-grid" class="sfx-online-grid online-scroll-grid"></div>
+          </div>
+
+          <!-- ONLINE OPEN-SOURCE & VIRAL MEME SFX LIBRARY -->
+          <div class="surface" style="margin-bottom:14px;">
+            <div class="scenes-head" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h2>🌐 Kho Âm Thanh Meme (SFX) Online (Miễn phí · Không cần API Key)</h2>
+                <p class="subtitle">Nghe thử trực tiếp từ MyInstants (VN &amp; Quốc tế) + kho Open-Source GitHub — bấm 1 phát lưu thẳng vào kho SFX</p>
+              </div>
+              <div class="segmented">
+                <button type="button" class="seg-btn sfx-src-tab active" data-sfxsrc="myinstants_vn">🇻🇳 Hot Việt Nam</button>
+                <button type="button" class="seg-btn sfx-src-tab" data-sfxsrc="myinstants_us">🌍 Hot Quốc Tế</button>
+                <button type="button" class="seg-btn sfx-src-tab" data-sfxsrc="github_open">📦 Open-Source GitHub</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+              <input id="inp-online-sfx-q" type="search" class="input-clean" style="flex:1;min-width:200px;" placeholder="Tìm âm thanh meme (VD: ối dồi ôi, 10 điểm, bonk, emotional damage, sad violin, cười, sốc...)" />
+              <button id="btn-search-online-sfx" type="button" class="btn primary small">🔍 Tìm âm thanh</button>
+            </div>
+            <div id="online-sfx-chips" class="quick-chips" style="margin-bottom:10px;"></div>
+            <div id="online-sfx-status" class="muted-xs" style="margin-bottom:8px;"></div>
+            <div id="online-sfx-grid" class="sfx-online-grid online-scroll-grid"></div>
+          </div>
+
+          <h2 style="margin:12px 0 8px;">🔊 Hiệu ứng SFX sẵn có trong máy <span id="local-sfx-count" class="pill-count">0</span></h2>
+          <div id="lib-sfx" class="sfx-online-grid" style="margin-bottom:16px;"></div>
+
+          <h2 style="margin:12px 0 8px;">🎵 Nhạc nền (BGM) sẵn có trong máy <span id="local-bgm-count" class="pill-count">0</span></h2>
+          <div id="lib-audio" class="asset-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CÀI ĐẶT & KÊNH -->
+      <section id="tab-settings" class="view">
+        <div class="page-header">
+          <div>
+            <h1>Cài đặt & Quản lý Kênh</h1>
+            <p class="sub-stats">Cấu hình giọng đọc, AI key, phiên đăng nhập và hồ sơ từng kênh</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="surface">
+            <h2 style="margin-bottom:14px;">AI, Giọng đọc & Đăng nhập Chrome</h2>
+            <div class="grid-2" style="gap:10px;">
+              <label class="field">
+                <span>Engine Giọng đọc (TTS)</span>
+                <select id="set-tts-provider" class="select-clean">
+                  <option value="capcut">CapCut Neural TTS (Chuẩn TikTok · Nhanh 1.5s/cảnh · Dự phòng VieNeu)</option>
+                  <option value="vieneu">VieNeu-TTS v3 Turbo (48kHz Offline · Giọng ViralCrawl & CIT)</option>
+                  <option value="edge">Edge Neural TTS (Microsoft Online)</option>
+                  <option value="gemini">Gemini 2.5 Flash TTS (Cần Gemini Key)</option>
+                  <option value="elevenlabs">ElevenLabs</option>
+                  <option value="vbee">VBee</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>AI Đạo diễn</span>
+                <select id="set-ai-provider" class="select-clean">
+                  <option value="gemini">Google Gemini</option>
+                  <option value="openai">OpenAI / Compatible</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Gemini API Key</span>
+                <input id="set-gemini-key" type="password" class="input-clean" placeholder="AIza... (Tùy chọn)" />
+              </label>
+              <label class="field">
+                <span>Gemini Model</span>
+                <input id="set-gemini-model" type="text" class="input-clean" value="gemini-2.5-flash" />
+              </label>
+              <label class="field">
+                <span>OpenAI API Key</span>
+                <input id="set-openai-key" type="password" class="input-clean" placeholder="sk-... (Tùy chọn)" />
+              </label>
+              <label class="field">
+                <span>ElevenLabs API Key</span>
+                <input id="set-el-key" type="password" class="input-clean" placeholder="(Tùy chọn)" />
+              </label>
+              <label class="field check-field" style="grid-column: span 2; padding-top: 6px;">
+                <input id="set-auto-ocr" type="checkbox" />
+                <span>📷 Mặc định tự động đọc chữ trong ảnh khi dựng bài (Tắt = chủ động bấm nút đọc từng ảnh theo ý muốn; có Gemini/OpenAI Key sẽ mô tả thêm ảnh tình huống không chữ)</span>
+              </label>
+            </div>
+            <div class="actions-bar" style="margin-top:14px;">
+              <button id="btn-save-settings" class="btn primary small">💾 Lưu cài đặt</button>
+              <button id="btn-login-threads" class="btn secondary small">🌐 Đăng nhập Threads</button>
+              <button id="btn-login-facebook" class="btn secondary small">📘 Đăng nhập Facebook</button>
+              <button id="btn-login-bilibili" class="btn secondary small">📺 Đăng nhập Bilibili</button>
+              <button id="btn-login-x" class="btn secondary small">𝕏 Đăng nhập X</button>
+            </div>
+            <div id="settings-status" class="muted-xs" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="surface">
+            <h2 style="margin-bottom:12px;">Hồ sơ Đa Kênh</h2>
+            <div id="channels-list" class="channels-list"></div>
+            <div class="grid-2" style="gap:8px;margin-top:12px;">
+              <input id="ch-name" type="text" class="input-clean" placeholder="Tên kênh mới (VD: TRẠM THREADS)" />
+              <select id="ch-mood" class="select-clean">
+                <option value="threads_stack_meme">🏆 Secret Diary Xếp Chồng + Meme</option>
+                <option value="comment_chain_twist">Phản Dame / Plot Twist (DK)</option>
+                <option value="meme_rapid_list">List Meme Nhanh (Reels)</option>
+                <option value="threads_funny">Hài hước</option>
+                <option value="threads_emotional">Cảm động</option>
+                <option value="threads_drama_chat">Drama Tin nhắn</option>
+                <option value="threads_photo_roast">Chấm điểm / Roast</option>
+                <option value="x_cn_translate">X Trung Quốc</option>
+              </select>
+              <select id="ch-theme" class="select-clean"><option value="light">Light Card</option><option value="dark">Dark Card</option></select>
+              <select id="ch-mod" class="select-clean"><option value="euphemism">Lách nhạy cảm (Nói lái)</option><option value="raw">Lấy hết nguyên bản</option><option value="balanced">Duyệt Vừa</option><option value="strict">Duyệt Chặt</option></select>
+            </div>
+            <button id="btn-add-channel" class="btn primary small" style="margin-top:10px;">+ Thêm / Lưu Kênh</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="surface">
+            <div class="scenes-head" style="margin-bottom:8px;">
+              <div>
+                <h2>🔤 Từ điển Từ Viết Tắt (TTS & Phụ đề)</h2>
+                <p class="subtitle">Tự động bung từ viết tắt (hnhu, sv, trg, hsy, idk, th...) để giọng đọc & phụ đề chuẩn tự nhiên</p>
+              </div>
+              <button id="btn-reset-abbreviations" class="btn ghost small">↺ Mặc định</button>
+            </div>
+
+            <div class="euph-toolbar">
+              <input id="abbr-src" type="text" class="input-clean" placeholder="Từ viết tắt (VD: hsy)" />
+              <input id="abbr-rep" type="text" class="input-clean" placeholder="Đọc thành (VD: hay sao ý)" />
+              <button id="btn-add-abbreviation" class="btn primary small">+ Thêm key</button>
+            </div>
+
+            <div class="euph-test-box">
+              <input id="abbr-test-in" type="text" class="input-clean" placeholder="Thử nhập câu viết tắt (VD: hnhu sv kêu trg... idk chỉ đc thế th)" />
+              <button id="btn-test-abbreviation" class="btn secondary small">Test thử</button>
+            </div>
+            <div id="abbr-test-out" class="muted-xs" style="margin:6px 0 8px;color:#38bdf8;"></div>
+            <input id="abbr-search" type="search" class="input-clean" placeholder="🔍 Lọc nhanh trong bộ từ viết tắt..." style="margin-bottom:8px;padding:6px 10px;font-size:12px;" />
+
+            <div id="abbr-list" class="euph-list"></div>
+          </div>
+
+          <div class="surface">
+            <div class="scenes-head" style="margin-bottom:8px;">
+              <div>
+                <h2>🎭 Từ điển Nói Lái / Lách từ nhạy cảm</h2>
+                <p class="subtitle">Tự động thay từ thẳng thắn sang từ nói lái khi bật chế độ "Lách nhạy cảm" hoặc bấm nút trong Studio</p>
+              </div>
+              <button id="btn-reset-euphemisms" class="btn ghost small">↺ Mặc định</button>
+            </div>
+
+            <div class="euph-toolbar">
+              <input id="euph-src" type="text" class="input-clean" placeholder="Từ gốc nhạy cảm (VD: tinh trùng)" />
+              <input id="euph-rep" type="text" class="input-clean" placeholder="Từ nói lái (ngăn | nếu nhiều kiểu, VD: trùng tình | cậu bé)" />
+              <button id="btn-add-euphemism" class="btn primary small">+ Thêm key</button>
+            </div>
+
+            <div class="euph-test-box">
+              <input id="euph-test-in" type="text" class="input-clean" placeholder="Nhập câu có từ nhạy cảm để test thử ngay..." />
+              <button id="btn-test-euphemism" class="btn secondary small">Test thử</button>
+            </div>
+            <div id="euph-test-out" class="muted-xs" style="margin:6px 0 10px;color:#34d399;"></div>
+
+            <div id="euph-list" class="euph-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- UPLOAD MODAL -->
+  <div id="upload-modal" class="modal-backdrop hidden">
+    <div class="modal-box surface">
+      <div class="scenes-head" style="margin-bottom:12px;">
+        <h2>Tải lên tài nguyên mới</h2>
+        <button id="btn-close-upload" class="btn ghost small">✕</button>
+      </div>
+      <form id="upload-form" style="display:flex;flex-direction:column;gap:10px;">
+        <label class="field">
+          <span>Loại tài nguyên</span>
+          <select id="up-category" name="category" class="select-clean">
+            <option value="meme">Meme (Cutaway / Phông xanh)</option>
+            <option value="background">Video nền 9:16 (Minecraft, phố đêm...)</option>
+            <option value="bgm">Nhạc nền (BGM)</option>
+            <option value="sfx">Hiệu ứng âm thanh (SFX)</option>
+          </select>
+        </label>
+        <div class="grid-2" style="gap:8px;">
+          <label class="field">
+            <span>Nhóm Mood</span>
+            <select id="up-subfolder" name="subfolder" class="select-clean">
+              <option value="funny">funny</option>
+              <option value="drama">drama</option>
+              <option value="emotional">emotional</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Kiểu Meme</span>
+            <select id="up-meme-type" name="meme_type" class="select-clean">
+              <option value="cutaway">Cutaway (Cắt cảnh)</option>
+              <option value="greenscreen">Phông xanh</option>
+              <option value="sticker">Sticker</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Từ khóa ngữ cảnh</span>
+          <input id="up-tags" name="intent_tags" type="text" class="input-clean" placeholder="shock, hai_huoc, ca_khia" />
+        </label>
+        <label class="field">
+          <span>Chọn file</span>
+          <input id="up-file" name="file" type="file" required class="input-clean" />
+        </label>
+        <div id="upload-status" class="muted-xs"></div>
+        <button type="submit" class="btn primary">⬆️ Tải lên ngay</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- BACKGROUND CREATOR MODAL -->
+  <div id="bg-creator-modal" class="modal-backdrop hidden">
+    <div class="modal-box wide surface">
+      <div class="scenes-head" style="margin-bottom:10px;">
+        <div>
+          <h2>✨ Tạo Video Nền 9:16 Riêng</h2>
+          <p class="subtitle">Tạo nền Gradient chuyển động, biến ảnh/video bất kỳ thành 9:16 hoặc cắt từ YouTube/TikTok</p>
+        </div>
+        <button id="btn-close-bg-creator" class="btn ghost small">✕</button>
+      </div>
+
+      <div class="segmented" style="margin-bottom:12px;">
+        <button type="button" class="seg-btn bg-mode-tab active" data-bgmode="gradient">🎨 Gradient động</button>
+        <button type="button" class="seg-btn bg-mode-tab" data-bgmode="media">🖼️ Ảnh / Video máy</button>
+        <button type="button" class="seg-btn bg-mode-tab" data-bgmode="url">📺 YouTube / TikTok</button>
+        <button type="button" class="seg-btn bg-mode-tab" data-bgmode="web">🌐 Quay Web 3D</button>
+      </div>
+
+      <!-- MODE 1: GRADIENT -->
+      <div id="bg-pane-gradient" class="bg-mode-pane active">
+        <div id="bg-preset-row" class="bg-preset-row"></div>
+        <div style="display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:start;margin-top:10px;">
+          <div id="bg-grad-preview" class="bg-live-preview">9:16</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="grid-3" style="gap:8px;">
+              <label class="field"><span>Màu chính</span><input id="bg-grad-c1" type="color" value="#1e1b4b" class="input-clean" style="height:36px;padding:3px;" /></label>
+              <label class="field"><span>Màu phụ</span><input id="bg-grad-c2" type="color" value="#312e81" class="input-clean" style="height:36px;padding:3px;" /></label>
+              <label class="field"><span>Điểm nhấn sáng</span><input id="bg-grad-accent" type="color" value="#ec4899" class="input-clean" style="height:36px;padding:3px;" /></label>
+            </div>
+            <div class="grid-3" style="gap:8px;">
+              <label class="field"><span>Tên nền</span><input id="bg-grad-name" type="text" value="Nen Neon Tim" class="input-clean" /></label>
+              <label class="field"><span>Nhóm Mood</span>
+                <select id="bg-grad-mood" class="select-clean">
+                  <option value="funny">funny</option><option value="drama">drama</option><option value="emotional">emotional</option>
+                </select>
+              </label>
+              <label class="field"><span>Thời lượng (giây)</span><input id="bg-grad-dur" type="number" value="15" min="4" max="60" class="input-clean" /></label>
+            </div>
+            <label class="field check-field" style="padding-top:4px;">
+              <input id="bg-grad-particles" type="checkbox" checked />
+              <span>Thêm đốm sáng Bokeh chuyển động dịu mắt</span>
+            </label>
+            <button id="btn-create-gradient" type="button" class="btn primary" style="margin-top:4px;">🎨 Tạo Video Nền Gradient</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE 2: UPLOAD IMAGE OR VIDEO -->
+      <div id="bg-pane-media" class="bg-mode-pane hidden">
+        <form id="bg-media-form" style="display:flex;flex-direction:column;gap:10px;">
+          <label class="field"><span>Chọn Ảnh (.png, .jpg) hoặc Video (.mp4, .mov)</span><input id="bg-media-file" name="file" type="file" accept="image/*,video/*" required class="input-clean" /></label>
+          <div class="grid-3" style="gap:8px;">
+            <label class="field"><span>Tên nền</span><input id="bg-media-name" name="name" type="text" value="Nen Rieng" class="input-clean" /></label>
+            <label class="field"><span>Nhóm Mood</span>
+              <select id="bg-media-mood" name="mood" class="select-clean">
+                <option value="funny">funny</option><option value="drama">drama</option><option value="emotional">emotional</option>
+              </select>
+            </label>
+            <label class="field"><span>Khung hình 9:16</span>
+              <select id="bg-media-fit" name="fit_mode" class="select-clean">
+                <option value="crop">Cắt tràn khung 9:16</option>
+                <option value="blur_pad">Giữ nguyên ảnh/video + Nền mờ</option>
+              </select>
+            </label>
+            <label class="field"><span>Cắt từ giây (nếu là video)</span><input id="bg-media-start" name="start_sec" type="number" value="0" min="0" step="1" class="input-clean" /></label>
+            <label class="field"><span>Độ dài clip (giây)</span><input id="bg-media-dur" name="duration_sec" type="number" value="25" min="4" max="120" class="input-clean" /></label>
+            <label class="field"><span>Làm mờ nền (0 - 20)</span><input id="bg-media-blur" name="blur_sigma" type="number" value="0" min="0" max="20" step="1" class="input-clean" /></label>
+          </div>
+          <label class="field"><span>Làm tối nền để nổi thẻ Threads (0 - 0.5)</span><input id="bg-media-dim" name="dim_amount" type="range" min="0" max="0.5" step="0.05" value="0.05" /></label>
+          <button type="submit" class="btn primary">🖼️ Chuyển thành nền 9:16 & Lưu</button>
+        </form>
+      </div>
+
+      <!-- MODE 3: YOUTUBE / TIKTOK URL -->
+      <div id="bg-pane-url" class="bg-mode-pane hidden">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <label class="field"><span>Dán link YouTube (Parkour, Slime, Lofi...) hoặc TikTok</span><input id="bg-url-url" type="text" class="input-clean" placeholder="https://www.youtube.com/watch?v=..." /></label>
+          <div class="grid-3" style="gap:8px;">
+            <label class="field"><span>Tên nền</span><input id="bg-url-name" type="text" value="Nen Gameplay" class="input-clean" /></label>
+            <label class="field"><span>Nhóm Mood</span>
+              <select id="bg-url-mood" class="select-clean">
+                <option value="funny">funny</option><option value="drama">drama</option><option value="emotional">emotional</option>
+              </select>
+            </label>
+            <label class="field"><span>Khung hình 9:16</span>
+              <select id="bg-url-fit" class="select-clean">
+                <option value="crop">Cắt tràn khung 9:16</option>
+                <option value="blur_pad">Giữ nguyên tỷ lệ + Nền mờ</option>
+              </select>
+            </label>
+            <label class="field"><span>Cắt từ giây</span><input id="bg-url-start" type="number" value="10" min="0" step="1" class="input-clean" /></label>
+            <label class="field"><span>Thời lượng (giây)</span><input id="bg-url-dur" type="number" value="45" min="5" max="120" class="input-clean" /></label>
+            <label class="field"><span>Làm mờ (0 - 20)</span><input id="bg-url-blur" type="number" value="0" min="0" max="20" step="1" class="input-clean" /></label>
+          </div>
+          <label class="field"><span>Làm tối nền (0 - 0.5)</span><input id="bg-url-dim" type="range" min="0" max="0.5" step="0.05" value="0.05" /></label>
+          <button id="btn-create-url" type="button" class="btn primary">📺 Tải & Cắt thành nền 9:16</button>
+        </div>
+      </div>
+
+      <!-- MODE 4: LIVE 3D / CANVAS WEBPAGE -->
+      <div id="bg-pane-web" class="bg-mode-pane hidden">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <label class="field">
+            <span>Link trang Web động / 3D Canvas (VD: https://umadle.me/?free=)</span>
+            <input id="bg-web-url" type="text" class="input-clean" value="https://umadle.me/?free=" placeholder="https://umadle.me/?free=" />
+          </label>
+          <div class="grid-3" style="gap:8px;">
+            <label class="field"><span>Tên nền</span><input id="bg-web-name" type="text" value="umadle_uma_dance" class="input-clean" /></label>
+            <label class="field"><span>Nhóm Mood</span>
+              <select id="bg-web-mood" class="select-clean">
+                <option value="funny">funny</option><option value="drama">drama</option><option value="emotional">emotional</option>
+              </select>
+            </label>
+            <label class="field"><span>Thời lượng quay (giây)</span><input id="bg-web-dur" type="number" value="20" min="5" max="60" class="input-clean" /></label>
+          </div>
+          <label class="field check-field" style="padding-top:2px;">
+            <input id="bg-web-hide-ui" type="checkbox" checked />
+            <span>Tự ẩn nút bấm giao diện (chỉ quay sạch nhân vật / sân khấu 3D 1080×1920)</span>
+          </label>
+          <button id="btn-create-web" type="button" class="btn primary">🌐 Quay Web 3D thành nền 9:16</button>
+        </div>
+      </div>
+
+      <div id="bg-creator-status" class="muted-xs" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- 1-CLICK MEME & BGM CLIPPER MODAL -->
+  <div id="clipper-modal" class="modal-backdrop hidden">
+    <div class="modal-box wide surface">
+      <div class="scenes-head" style="margin-bottom:10px;">
+        <div>
+          <h2>✂️ Cắt Meme & Nhạc Nền (BGM) từ Link hoặc File</h2>
+          <p class="subtitle">Dán link TikTok / YouTube / Reels hoặc chọn file máy, cắt đúng đoạn 1.5–3s làm Meme hoặc trích Nhạc nền MP3 chuẩn âm lượng</p>
+        </div>
+        <button id="btn-close-clipper" class="btn ghost small">✕</button>
+      </div>
+
+      <div class="segmented" style="margin-bottom:12px;">
+        <button type="button" class="seg-btn clip-src-tab active" data-csrc="url">🔗 Cắt từ Link YouTube / TikTok</button>
+        <button type="button" class="seg-btn clip-src-tab" data-csrc="file">📁 Cắt từ File máy</button>
+      </div>
+
+      <!-- CLIPPER MODE 1: URL -->
+      <div id="clip-pane-url" class="bg-mode-pane active">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <label class="field">
+            <span>Link YouTube / Shorts / TikTok / Reels</span>
+            <input id="clip-url-input" type="text" class="input-clean" placeholder="https://www.youtube.com/watch?v=... hoặc link TikTok" />
+          </label>
+          <div class="grid-3" style="gap:8px;">
+            <label class="field">
+              <span>Loại muốn tạo</span>
+              <select id="clip-url-kind" class="select-clean">
+                <option value="meme_cutaway">🎭 Meme Cutaway (chèn giữa cảnh)</option>
+                <option value="meme_greenscreen">🟢 Meme Phông xanh (chồng lên nền)</option>
+                <option value="bgm">🎵 Nhạc nền (BGM MP3)</option>
+              </select>
+            </label>
+            <label class="field"><span>Tên hiển thị</span><input id="clip-url-name" type="text" value="Meme Trend Moi" class="input-clean" /></label>
+            <label class="field"><span>Nhóm Mood (cho BGM)</span>
+              <select id="clip-url-mood" class="select-clean">
+                <option value="funny">funny</option><option value="drama">drama</option><option value="emotional">emotional</option>
+              </select>
+            </label>
+            <label class="field"><span>Bắt đầu từ giây</span><input id="clip-url-start" type="number" value="0" min="0" step="0.5" class="input-clean" /></label>
+            <label class="field"><span>Thời lượng cắt (giây)</span><input id="clip-url-dur" type="number" value="2.2" min="0.5" max="120" step="0.1" class="input-clean" /></label>
+            <label class="field"><span>Màu phông xanh (nếu là GS)</span><input id="clip-url-gs" type="color" value="#00ff00" class="input-clean" style="height:36px;padding:3px;" /></label>
+          </div>
+          <label class="field">
+            <span>Từ khóa ngữ cảnh để AI tự chọn (cách nhau dấu phẩy)</span>
+            <input id="clip-url-tags" type="text" class="input-clean" value="hai_huoc, ca_khia, shock, phan_dame" />
+          </label>
+          <label class="field check-field" style="padding-top:2px;">
+            <input id="clip-url-audio" type="checkbox" checked />
+            <span>Giữ âm thanh gốc của Meme (tắt nếu chỉ lấy hình + tiếng Vine Boom)</span>
+          </label>
+          <button id="btn-run-clip-url" type="button" class="btn primary">✂️ Tải, Cắt & Thêm vào Kho</button>
+        </div>
+      </div>
+
+      <!-- CLIPPER MODE 2: LOCAL FILE -->
+      <div id="clip-pane-file" class="bg-mode-pane hidden">
+        <form id="clip-file-form" style="display:flex;flex-direction:column;gap:10px;">
+          <label class="field"><span>Chọn file Video / MP3 trên máy</span><input name="file" type="file" accept="video/*,audio/*" required class="input-clean" /></label>
+          <div class="grid-3" style="gap:8px;">
+            <label class="field">
+              <span>Loại muốn tạo</span>
+              <select id="clip-file-kind" name="kind" class="select-clean">
+                <option value="meme_cutaway">🎭 Meme Cutaway</option>
+                <option value="meme_greenscreen">🟢 Meme Phông xanh</option>
+                <option value="bgm">🎵 Nhạc nền (BGM MP3)</option>
+              </select>
+            </label>
+            <label class="field"><span>Tên hiển thị</span><input name="name" type="text" value="Meme May Tinh" class="input-clean" /></label>
+            <label class="field"><span>Nhóm Mood (cho BGM)</span>
+              <select name="mood" class="select-clean">
+                <option value="funny">funny</option><option value="drama">drama</option><option value="emotional">emotional</option>
+              </select>
+            </label>
+            <label class="field"><span>Bắt đầu từ giây</span><input name="start_sec" type="number" value="0" min="0" step="0.5" class="input-clean" /></label>
+            <label class="field"><span>Thời lượng cắt (giây)</span><input id="clip-file-dur" name="duration_sec" type="number" value="2.2" min="0.5" max="120" step="0.1" class="input-clean" /></label>
+            <label class="field"><span>Màu phông xanh</span><input name="greenscreen_color" type="color" value="#00ff00" class="input-clean" style="height:36px;padding:3px;" /></label>
+          </div>
+          <label class="field"><span>Từ khóa ngữ cảnh</span><input name="intent_tags" type="text" class="input-clean" value="hai_huoc, ca_khia, phan_dame" /></label>
+          <button type="submit" class="btn primary">✂️ Cắt File & Thêm vào Kho</button>
+        </form>
+      </div>
+
+      <div id="clipper-status" class="muted-xs" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE VIDEO TRIMMER MODAL -->
+  <div id="video-trimmer-modal" class="modal-backdrop hidden">
+    <div class="modal-box wide surface">
+      <div class="scenes-head" style="margin-bottom:10px;">
+        <div>
+          <h2 id="trimmer-title">✂️ Cắt ngắn Video trực quan</h2>
+          <p id="trimmer-subtitle" class="subtitle">Kéo thanh chọn điểm đầu – điểm cuối hoặc bấm đặt ngay tại vị trí đang phát</p>
+        </div>
+        <button id="btn-close-trimmer" type="button" class="btn ghost small">✕</button>
+      </div>
+
+      <div class="trimmer-stage">
+        <video id="trim-video-player" controls playsinline preload="metadata"></video>
+      </div>
+
+      <div class="trimmer-track-wrap">
+        <div class="trimmer-track-bg">
+          <div id="trim-range-highlight" class="trimmer-track-hl"></div>
+        </div>
+        <div class="trimmer-meta-row">
+          <span id="trim-summary-label" class="muted-xs" style="color:#38bdf8;font-weight:700;">Đang tải độ dài video...</span>
+          <span id="trim-cur-time" class="muted-xs">Vị trí phát: 0.0s</span>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:10px;margin-top:10px;">
+        <label class="field">
+          <span>Điểm bắt đầu (giây)</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input id="trim-start-range" type="range" min="0" max="60" step="0.1" value="0" style="flex:1;" />
+            <input id="trim-start-num" type="number" min="0" step="0.1" value="0" class="input-clean compact" style="width:78px;" />
+          </div>
+        </label>
+        <label class="field">
+          <span>Điểm kết thúc (giây)</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input id="trim-end-range" type="range" min="0" max="60" step="0.1" value="15" style="flex:1;" />
+            <input id="trim-end-num" type="number" min="0.5" step="0.1" value="15" class="input-clean compact" style="width:78px;" />
+          </div>
+        </label>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button id="btn-trim-set-start" type="button" class="btn ghost small">📍 Đặt điểm đầu tại đây</button>
+        <button id="btn-trim-set-end" type="button" class="btn ghost small">📍 Đặt điểm cuối tại đây</button>
+        <button id="btn-trim-preview" type="button" class="btn secondary small">▶️ Xem thử đoạn cắt</button>
+        <button id="btn-trim-reset" type="button" class="btn ghost small">↺ Lấy toàn bộ clip</button>
+      </div>
+
+      <div id="trimmer-status" class="muted-xs" style="margin-top:8px;"></div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button id="btn-cancel-trimmer" type="button" class="btn ghost small">Hủy</button>
+        <button id="btn-apply-trimmer" type="button" class="btn primary small">✅ Áp dụng đoạn cắt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISUAL MEME PICKER MODAL -->
+  <div id="meme-picker-modal" class="modal-backdrop hidden">
+    <div class="modal-box wide surface">
+      <div class="scenes-head" style="margin-bottom:10px;">
+        <div>
+          <h2 id="meme-picker-title">🎭 Chọn nhanh Meme chèn vào cảnh</h2>
+          <p class="subtitle">Di chuột để xem chạy thử — bấm chọn để gắn trực tiếp vào cảnh</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btn-picker-open-online-meme" type="button" class="btn secondary small">🌐 Tìm thêm Meme Online</button>
+          <button id="btn-close-meme-picker" type="button" class="btn ghost small">✕</button>
+        </div>
+      </div>
+      <div id="meme-picker-grid" class="meme-picker-grid"></div>
+    </div>
+  </div>
+
+  <audio id="tts-preview-audio" style="display:none;"></audio>
+  <audio id="sfx-preview-audio" style="display:none;"></audio>
+  <script src="/static/app.js"></script>
+</body>
+</html>

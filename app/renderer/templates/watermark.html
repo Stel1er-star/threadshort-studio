@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: transparent;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+  .badge {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+  }
+  .circle {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.92);
+    background: linear-gradient(135deg, #f97316, #ec4899);
+    color: #fff;
+    font-size: 26px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    object-fit: cover;
+  }
+  .logo-original {
+    max-width: 170px;
+    max-height: 76px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.65));
+  }
+  .label {
+    font-size: 16px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.04em;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,1);
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+  <div class="badge" id="card-root">
+    {% if avatar_src %}
+      {% if style == 'original' %}
+        <img class="logo-original" src="{{ avatar_src }}" />
+      {% else %}
+        <img class="circle" src="{{ avatar_src }}" />
+      {% endif %}
+    {% elif text %}
+      <div class="circle">{{ text[:1]|upper }}</div>
+    {% endif %}
+    {% if text %}
+      <div class="label">{{ text }}</div>
+    {% endif %}
+  </div>
+</body>
+</html>
