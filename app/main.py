@@ -1048,11 +1048,17 @@ async def api_studio_auto_memes(req: AutoMemesRequest) -> dict[str, Any]:
     """Re-run contextual meme & SFX assignment on an existing Studio script on demand."""
     plan = req.script.model_copy(deep=True)
     for sc in plan.scenes:
+        if sc.kind == "meme_cutaway":
+            continue
         if req.auto_meme:
             sc.meme_id = None
             sc.meme_reason = None
+            for m in sc.chat_messages:
+                m.meme_id = None
         if req.auto_sfx:
             sc.sfx = None
+            for m in sc.chat_messages:
+                m.sfx = None
     plan.auto_meme = req.auto_meme
     plan.auto_sfx = req.auto_sfx
     plan.scenes = assign_contextual_memes(

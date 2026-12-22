@@ -303,11 +303,33 @@
                     <span>🛡️ Lọc QC &amp; Rep thông minh</span>
                   </label>
                   <span id="meme-mode-badge" class="pill fresh" style="font-size:11px;">🤖 Tự động</span>
+                  <select id="sel-meme-play-mode" class="select-clean compact" style="width:176px;" title="Chọn cách phát thời lượng clip Meme cắt cảnh">
+                    <option value="full">🎞️ Meme chạy trọn clip</option>
+                    <option value="snappy">⚡ Meme nhịp cắt nhanh</option>
+                  </select>
                   <div style="display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;">
+                    <button id="btn-toggle-meme-dock" type="button" class="btn primary small" style="padding:3px 10px;font-size:11.5px;" title="Mở khay kéo-thả 60+ Meme trực tiếp vào cảnh, đoạn chat hoặc giữa 2 cảnh">🎭 Khay Kéo-Thả Meme</button>
                     <button id="btn-clear-all-meme-sfx" type="button" class="btn ghost small" style="padding:3px 9px;font-size:11.5px;color:#fca5a5;" title="Xóa hết mọi Meme & SFX đang gắn trên tất cả cảnh để bạn tự chọn thủ công">🧹 Xóa hết Meme &amp; SFX</button>
                     <button id="btn-auto-suggest-meme-sfx" type="button" class="btn secondary small" style="padding:3px 9px;font-size:11.5px;" title="Tự động gợi ý lại Meme & SFX phù hợp ngữ cảnh cho kịch bản hiện tại">✨ Tự gợi ý lại</button>
                   </div>
                 </div>
+              </div>
+
+              <!-- PRO DRAG-AND-DROP MEME DOCK RIGHT INSIDE STUDIO -->
+              <div id="studio-meme-dock" class="studio-meme-dock hidden">
+                <div class="meme-dock-head">
+                  <div>
+                    <strong style="font-size:12.5px;color:#f1f5f9;">🎭 Khay Kéo-Thả Meme Chuyên Nghiệp <span id="dock-meme-count" class="pill-count">0</span></strong>
+                    <div class="muted-xs">Kéo bất kỳ Meme nào thả vào <b>giữa 2 cảnh</b>, vào <b>từng tin nhắn Chat</b>, <b>phản hồi lồng</b> hoặc <b>ô Meme của cảnh</b>!</div>
+                  </div>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input id="inp-dock-meme-search" type="search" class="input-clean compact" style="width:185px;" placeholder="🔍 Tìm meme..." />
+                    <button id="btn-dock-open-online" type="button" class="btn secondary small" style="padding:3px 8px;font-size:11px;">🌐 Thêm Online</button>
+                    <button id="btn-close-meme-dock" type="button" class="btn ghost small" style="padding:2px 7px;">✕</button>
+                  </div>
+                </div>
+                <div id="dock-meme-cats" class="meme-dock-cats"></div>
+                <div id="studio-meme-dock-grid" class="meme-dock-grid"></div>
               </div>
 
               <div id="style-more-drawer" class="drawer hidden">
@@ -341,6 +363,8 @@
                 <button id="btn-ocr-all-scenes" class="btn secondary small" title="Chủ động quét và đọc chữ / đoạn chat bên trong tất cả ảnh đính kèm">📷 Đọc tất cả ảnh</button>
                 <button id="btn-apply-abbreviations" class="btn ghost small" title="Chuẩn hóa từ viết tắt trong lời đọc TTS của kịch bản">🔤 Dịch viết tắt TTS</button>
                 <button id="btn-apply-euphemisms" class="btn secondary small" title="Đổi các từ nhạy cảm trong kịch bản sang từ nói lái">🎭 Lách từ nhạy cảm</button>
+                <button id="btn-add-chat-scene" class="btn ghost small" title="Thêm cảnh đoạn chat Nam/Nữ (hỗ trợ chèn meme ngay giữa các tin nhắn)">+ 💬 Đoạn Chat</button>
+                <button id="btn-add-meme-scene" class="btn ghost small" title="Thêm cảnh cắt Meme riêng (kéo thả tùy ý giữa các cảnh)">+ 🎭 Cảnh Meme</button>
                 <button id="btn-add-scene" class="btn ghost small">+ Thêm cảnh</button>
               </div>
             </div>
@@ -978,15 +1002,19 @@
   <!-- VISUAL MEME PICKER MODAL -->
   <div id="meme-picker-modal" class="modal-backdrop hidden">
     <div class="modal-box wide surface">
-      <div class="scenes-head" style="margin-bottom:10px;">
+      <div class="scenes-head" style="margin-bottom:8px;">
         <div>
           <h2 id="meme-picker-title">🎭 Chọn nhanh Meme chèn vào cảnh</h2>
-          <p class="subtitle">Di chuột để xem chạy thử — bấm chọn để gắn trực tiếp vào cảnh</p>
+          <p class="subtitle">Di chuột để xem chạy thử — lọc theo cảm xúc hoặc tìm kiếm, bấm chọn để gắn trực tiếp</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
           <button id="btn-picker-open-online-meme" type="button" class="btn secondary small">🌐 Tìm thêm Meme Online</button>
           <button id="btn-close-meme-picker" type="button" class="btn ghost small">✕</button>
         </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+        <input id="inp-picker-meme-search" type="search" class="input-clean compact" style="width:220px;" placeholder="🔍 Tìm tên / cảm xúc meme..." />
+        <div id="meme-picker-cats" class="meme-dock-cats" style="margin:0;"></div>
       </div>
       <div id="meme-picker-grid" class="meme-picker-grid"></div>
     </div>

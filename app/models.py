@@ -26,6 +26,7 @@ SceneKind = Literal[
     "x_translate",
     "comment_chain",
     "meme_card",
+    "meme_cutaway",
 ]
 CardPlatform = Literal["threads", "facebook", "youtube", "tiktok"]
 MemeType = Literal["cutaway", "greenscreen", "sticker"]
@@ -55,6 +56,7 @@ class ChainCommentItem(BaseModel):
     sfx: Optional[str] = None
     audio_fx: Literal["none", "dramatic_echo", "bass_boost", "megaphone_roast"] = "none"
     meme_id: Optional[str] = None
+    meme_max_sec: Optional[float] = None
 
 
 class ChatMessage(BaseModel):
@@ -65,6 +67,9 @@ class ChatMessage(BaseModel):
     voice_id: Optional[str] = None
     is_twist: bool = False
     sfx: Optional[str] = None
+    audio_fx: Literal["none", "dramatic_echo", "bass_boost", "megaphone_roast"] = "none"
+    meme_id: Optional[str] = None
+    meme_max_sec: Optional[float] = None
 
 
 class XTranslateData(BaseModel):
@@ -123,6 +128,7 @@ class SceneItem(BaseModel):
     x_data: Optional[XTranslateData] = None
     meme_id: Optional[str] = None
     meme_reason: Optional[str] = None
+    meme_max_sec: Optional[float] = None
     sfx: Optional[str] = None
     audio_fx: Literal["none", "dramatic_echo", "bass_boost", "megaphone_roast"] = "none"
     pause_after_sec: float = 0.24
@@ -149,6 +155,7 @@ class ProjectScript(BaseModel):
     auto_trim_silence: bool = True
     auto_meme: bool = True
     auto_sfx: bool = True
+    meme_play_mode: Literal["full", "snappy"] = "full"
     comment_filter_stats: dict[str, int] = Field(default_factory=dict)
     hide_post_author: bool = False
     hide_comment_authors: bool = False

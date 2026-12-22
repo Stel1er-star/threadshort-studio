@@ -574,6 +574,111 @@ _INTENT_RULES: list[tuple[str, list[str], str]] = [
         ],
         "Cú bẻ lái bất ngờ -> cắt cảnh Sóc Quay Đầu Sốc Kịch Tính",
     ),
+    (
+        "leo_dicaprio_laugh",
+        [r"\bcười khẩy\b", r"\bcay cú\b", r"\bchơi lớn\b", r"\bđẳng cấp\b", r"\bngạo nghễ\b", r"\btưởng ngon\b"],
+        "Cà khịa tự tin cực gắt -> cắt cảnh Leo DiCaprio Cười Khẩy Cầm Ly",
+    ),
+    (
+        "mj_popcorn_drama",
+        [r"\bhóng\b", r"\bhóng biến\b", r"\bđặt gạch\b", r"\btrà đá\b", r"\bngồi xem\b", r"\bcombat\b"],
+        "Khán giả hóng drama -> cắt cảnh Michael Jackson Ăn Bắp Hóng Biến",
+    ),
+    (
+        "homer_bush_hide",
+        [r"\bchuồn\b", r"\bchạy mất dép\b", r"\bngại quá\b", r"\bxấu hổ\b", r"\blủi\b", r"\btàng hình\b"],
+        "Tình huống quê độ muốn độn thổ -> cắt cảnh Homer Lùi Vào Bụi Cây",
+    ),
+    (
+        "rock_eyebrow_sus",
+        [r"\bnghi ngờ\b", r"\bcó biến\b", r"\blạ lắm\b", r"\bđiêu\b", r"\bthật không\b", r"\bchắc không\b"],
+        "Ánh nhìn đầy nghi vấn -> cắt cảnh The Rock Nhướng Mày",
+    ),
+    (
+        "pikachu_shocked",
+        [r"\bối giời\b", r"\btrời ơi\b", r"\bkhông ngờ\b", r"\bhá hốc\b", r"\bngã ngửa\b", r"\búa\b"],
+        "Cú bất ngờ hài hước -> cắt cảnh Pikachu Há Hốc Mồm",
+    ),
+    (
+        "spongebob_panic",
+        [r"\bhoảng\b", r"\bdeadline\b", r"\bcháy nhà\b", r"\bchạy gấp\b", r"\blấp liếm\b", r"\btoang rồi\b"],
+        "Hoảng loạn cực độ -> cắt cảnh SpongeBob Chạy Bốc Cháy",
+    ),
+    (
+        "cat_slap_combat",
+        [r"\btát\b", r"\bđấm\b", r"\bđánh\b", r"\bcãi nhau\b", r"\bchửi nhau\b", r"\bvả\b"],
+        "Combat căng đét -> cắt cảnh Mèo Tát Liên Hoàn",
+    ),
+    (
+        "this_is_fine_dog",
+        [r"\bvẫn ổn\b", r"\bổn lắm\b", r"\bbất ổn\b", r"\bkhông sao\b", r"\bcháy túi\b", r"\bthôi kệ\b"],
+        "Ngoài mặt bình tĩnh trong lòng bão tố -> cắt cảnh Chó Uống Trà Giữa Nhà Cháy",
+    ),
+    (
+        "kermit_tea_sip",
+        [r"\bkhông liên quan\b", r"\bviệc ai nấy làm\b", r"\buống trà\b", r"\bxem kịch\b", r"\bchấm hóng\b"],
+        "Hóng biến nhẹ nhàng -> cắt cảnh Ếch Kermit Nhấp Trà",
+    ),
+    (
+        "roll_safe_iq",
+        [r"\bhợp lý\b", r"\bhợp lí\b", r"\bthông minh\b", r"\b1000 iq\b", r"\bcao kiến\b", r"\btính trước\b"],
+        "Logic đỉnh cao vô lý mà hợp lý -> cắt cảnh Anh Da Đen Chỉ Đầu 1000 IQ",
+    ),
+    (
+        "cat_thumbs_up",
+        [r"\bchấp nhận\b", r"\bđành chịu\b", r"\bok thôi\b", r"\bổn áp\b", r"\bcố lên\b", r"\bnước mắt\b"],
+        "Cười gượng trong nước mắt -> cắt cảnh Mèo Giơ Ngón Like Khóc Thầm",
+    ),
+    (
+        "john_cena_sure",
+        [r"\bchắc chưa\b", r"\bchắc chắn\b", r"\bthề luôn\b", r"\bcam đoan\b", r"\bchắc nịch\b"],
+        "Nghi vấn cực mạnh -> cắt cảnh John Cena 'Chắc Chưa?!'",
+    ),
+    (
+        "monkey_puppet_awkward",
+        [r"\bgiật mình\b", r"\bbị phát hiện\b", r"\blảng tránh\b", r"\bnhột\b", r"\bchột dạ\b", r"\bnhìn đi chỗ khác\b"],
+        "Chột dạ quay mặt lảng tránh -> cắt cảnh Khỉ Rối Liếc Mắt",
+    ),
+    (
+        "gordon_ramsay_roast",
+        [r"\bngu\b", r"\bdốt\b", r"\bnấu ăn\b", r"\bmón ăn\b", r"\bchửi thẳng\b", r"\bmắng\b"],
+        "Màn chửi thẳng cực gắt -> cắt cảnh Gordon Ramsay Roast",
+    ),
+    (
+        "woman_yelling_cat",
+        [r"\btranh cãi\b", r"\bcãi lộn\b", r"\bđổ thừa\b", r"\bđôi co\b", r"\bquát\b", r"\bchồng\b.*\bvợ\b"],
+        "Đôi co kịch liệt -> cắt cảnh Chị Gái Quát vs Mèo Bàn Ăn",
+    ),
+    (
+        "tom_newspaper_stare",
+        [r"\bđọc lại\b", r"\bnhìn kỹ\b", r"\bkhoan đã\b", r"\bdừng lại\b", r"\bđợi đã\b"],
+        "Khoan đã có gì sai sai -> cắt cảnh Mèo Tom Hạ Tờ Báo Nhìn Chằm Chằm",
+    ),
+    (
+        "stonks_money_up",
+        [r"\bđầu tư\b", r"\bchứng khoán\b", r"\bcoin\b", r"\blời\b", r"\blỗ\b", r"\btăng lương\b", r"\btài chính\b"],
+        "Tài chính / đầu tư -> cắt cảnh Stonks",
+    ),
+    (
+        "confused_travolta",
+        [r"\bở đâu\b", r"\btìm mãi\b", r"\bmất tích\b", r"\bđâu rồi\b", r"\bkhông thấy\b"],
+        "Ngơ ngác tìm kiếm -> cắt cảnh John Travolta Quay Quanh",
+    ),
+    (
+        "anime_blush_crush",
+        [r"\bcrush\b", r"\bđẹp trai\b", r"\bxinh gái\b", r"\brung động\b", r"\bthả thính\b", r"\bngười yêu\b"],
+        "Tình huống crush ngọt ngào -> cắt cảnh Anime Đỏ Mặt",
+    ),
+    (
+        "skull_dead_laugh",
+        [r"\bcười xỉu\b", r"\bcười ẻ\b", r"\bcười điên\b", r"\bchết cười\b", r"\bmặn chát\b", r"\bbcuoi\b"],
+        "Cười muốn xỉu -> cắt cảnh Cười Xỉu Ngang",
+    ),
+    (
+        "cat_nodding_agree",
+        [r"\bđồng ý\b", r"\bquá chuẩn\b", r"\bchí phải\b", r"\bnói đúng\b", r"\bhợp ý\b"],
+        "Gật gù chuẩn không cần chỉnh -> cắt cảnh Mèo Gật Đầu",
+    ),
 ]
 
 _DRAMATIC_ECHO_RE = re.compile(
@@ -657,6 +762,42 @@ def assign_contextual_memes(
     catalog_map = {m.id: m for m in catalog}
 
     for idx, scene in enumerate(scenes):
+        if scene.kind == "meme_cutaway":
+            last_meme_idx = idx
+            continue
+
+        # For chat_reveal scenes in Auto Meme mode, also attach contextual mid-chat meme(s) on twist/punchline messages!
+        if scene.kind == "chat_reveal" and scene.chat_messages and auto_meme:
+            has_any_msg_meme = any(getattr(m, "meme_id", None) for m in scene.chat_messages)
+            if not has_any_msg_meme:
+                exclude_c = set(used_recently[-4:]) if used_recently else set()
+                # Pick twist message (or final message) + optional mid-chat beat for long 5+ message conversations
+                target_indices = []
+                for mi, m in enumerate(scene.chat_messages):
+                    if m.is_twist:
+                        target_indices.append(mi)
+                if not target_indices:
+                    target_indices.append(len(scene.chat_messages) - 1)
+                if len(scene.chat_messages) >= 5:
+                    mid_i = len(scene.chat_messages) // 2
+                    if mid_i not in target_indices and abs(mid_i - target_indices[0]) >= 2:
+                        target_indices.insert(0, mid_i)
+                for mi in target_indices[:2]:
+                    m_txt = scene.chat_messages[mi].text or ""
+                    mid_m, _, _ = match_meme_for_text(m_txt, mood=mood, catalog=catalog, scene_kind="chat_reveal", exclude_ids=exclude_c)
+                    if not mid_m and fallback_cycle:
+                        mid_m = next((cid for cid in fallback_cycle if cid not in exclude_c), fallback_cycle[mi % len(fallback_cycle)])
+                    if mid_m:
+                        scene.chat_messages[mi].meme_id = mid_m
+                        exclude_c.add(mid_m)
+                        used_recently.append(mid_m)
+                        last_meme_idx = idx
+                        last_meme_id = mid_m
+                        if auto_sfx and not scene.chat_messages[mi].sfx:
+                            m_obj_c = catalog_map.get(mid_m)
+                            scene.chat_messages[mi].sfx = "pop" if (m_obj_c and m_obj_c.type == "cutaway") else (m_obj_c.default_sfx if m_obj_c else "pop")
+            continue
+
         if scene.meme_id:
             last_meme_idx = idx
             last_meme_id = scene.meme_id

@@ -343,7 +343,7 @@ async def download_and_save_meme(
     name: str,
     intent_tags: str = "",
     default_sfx: str = "vine_boom",
-    max_sec: float = 2.4,
+    max_sec: float = 4.5,
 ) -> dict[str, Any]:
     u = (mp4_url or "").strip()
     if not u or not is_allowed_meme_url(u):
@@ -359,7 +359,7 @@ async def download_and_save_meme(
             raise RuntimeError(f"Không tải được video meme (HTTP {r.status_code}).")
         raw_bytes = r.content
 
-    cap = max(1.2, min(4.0, float(max_sec or 2.4)))
+    cap = max(1.2, min(6.0, float(max_sec or 4.5)))
     with tempfile.TemporaryDirectory() as td:
         raw_path = Path(td) / "raw.mp4"
         raw_path.write_bytes(raw_bytes)
@@ -382,7 +382,7 @@ async def download_and_save_meme(
         capture_output=True, text=True, check=False,
     )
     try:
-        dur = round(max(1.2, min(4.0, float((pr.stdout or str(cap)).strip()))), 2)
+        dur = round(max(1.2, min(6.0, float((pr.stdout or str(cap)).strip()))), 2)
     except Exception:
         dur = round(cap, 2)
 

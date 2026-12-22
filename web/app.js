@@ -1161,6 +1161,7 @@ function loadScriptIntoUI(script) {
     script.watermark_style = state.watermarkStyle || "circle";
   }
   updateLogoPreviewUI();
+  if ($("#sel-meme-play-mode")) $("#sel-meme-play-mode").value = script.meme_play_mode || "full";
   $("#inp-title").value = script.title || "";
   $("#inp-caption").value = script.suggested_caption || "";
   const chosenBg = script.background_file || state.selectedBackground || "";
@@ -1185,6 +1186,7 @@ function syncScriptMeta() {
   state.script.auto_trim_silence = $("#chk-auto-trim") ? $("#chk-auto-trim").checked : true;
   state.script.auto_meme = state.autoMeme;
   state.script.auto_sfx = state.autoSfx;
+  state.script.meme_play_mode = $("#sel-meme-play-mode")?.value || "full";
   state.script.hide_post_author = $("#chk-hide-post-author") ? $("#chk-hide-post-author").checked : false;
   state.script.hide_comment_authors = $("#chk-hide-cmt-authors") ? $("#chk-hide-cmt-authors").checked : false;
   state.script.hide_mentioned_names = $("#chk-hide-mentions") ? $("#chk-hide-mentions").checked : false;
@@ -1267,8 +1269,19 @@ $("#chk-auto-sfx")?.addEventListener("change", (ev) => {
   }
 });
 
+$("#sel-meme-play-mode")?.addEventListener("change", (ev) => {
+  if (state.script) state.script.meme_play_mode = ev.target.value || "full";
+  if ($("#scrape-status")) {
+    $("#scrape-status").textContent =
+      ev.target.value === "snappy"
+        ? "⚡ Chế độ Meme nhịp cắt nhanh (1.2–2.2s)."
+        : "🎞️ Chế độ Meme chạy trọn clip đầy đủ (không cắt bớt nội dung meme).";
+  }
+});
+
 $("#btn-clear-all-meme-sfx")?.addEventListener("click", () => {
   if (!state.script || !state.script.scenes?.length) return;
+  state.script.scenes = state.script.scenes.filter((sc) => sc.kind !== "meme_cutaway");
   state.script.scenes.forEach((sc) => {
     sc.meme_id = null;
     sc.meme_reason = null;
@@ -1292,7 +1305,9 @@ $("#btn-clear-all-meme-sfx")?.addEventListener("click", () => {
     }
     if (Array.isArray(sc.chat_messages)) {
       sc.chat_messages.forEach((m) => {
+        m.meme_id = null;
         m.sfx = null;
+        m.audio_fx = "none";
       });
     }
   });
@@ -1413,21 +1428,194 @@ function playSfxPreview(sfxId) {
 }
 
 let _memePickerCallback = null;
+let _memePickerCurrentId = "";
+let _memePickerCat = "all";
+let _dockMemeCat = "all";
+let _dragPayload = null;
+const _rawTextModeScenes = new Set();
 
-function openMemePicker(sceneIdx, currentMemeId, onPicked) {
-  const modal = $("#meme-picker-modal");
+const MEME_CATEGORIES = [
+  { id: "all", label: "✨ Tất cả" },
+  { id: "funny", label: "😂 Hài / Cà khịa" },
+  { id: "shock", label: "😱 Sốc / Twist" },
+  { id: "sus", label: "👀 Hóng / Nghi ngờ" },
+  { id: "sad", label: "😭 Đau khổ / Bất lực" },
+  { id: "cool", label: "🔥 Ngầu / Cháy" },
+  { id: "greenscreen", label: "🟢 Phông xanh" },
+];
+
+function getMemeCategories(m) {
+  const cats = new Set();
+  if (m.type === "greenscreen") cats.add("greenscreen");
+  const hay = `${m.id} ${m.name} ${(m.intent_tags || []).join(" ")}`.toLowerCase();
+  if (/laugh|funny|roast|ca_khia|hai|clown|mock|slap|gordon|leo|spongebob|doge|vo_tri|patrick|oiia|skull|woman_yelling|roll_safe/.test(hay)) cats.add("funny");
+  if (/shock|twist|dramatic|explosion|pikachu|nani|panic|ishowspeed|walter|coffin|fbi|be_lai|chan_dong|toang|soc/.test(hay)) cats.add("shock");
+  if (/sus|stare|side_eye|rock|tom|popcorn|kermit|john_cena|shrek|shiba|monkey|awkward|hong_bien|nghi_ngo|dirty|bonk|spiderman_pointing|confused|math/.test(hay)) cats.add("sus");
+  if (/sad|cry|pain|bat_luc|shrug|facepalm|hamster|pepe|this_is_fine|thumbs_up|homer|mr_bean|wait|que|ngheo|co_don/.test(hay)) cats.add("sad");
+  if (/chad|sigma|money|stonks|happy|dance|pedro|vibing|agree|nodding|ok_guy|elmo|chaos|evil_cat|blush|crush|10d|rizz/.test(hay)) cats.add("cool");
+  if (!cats.size) cats.add("funny");
+  return cats;
+}
+
+function filterMemesList(cat, query) {
+  const q = (query || "").trim().toLowerCase();
+  return (state.assets.memes || []).filter((m) => {
+    if (cat && cat !== "all" && !getMemeCategories(m).has(cat)) return false;
+    if (!q) return true;
+    const hay = `${m.id} ${m.name} ${(m.intent_tags || []).join(" ")} ${m.default_sfx || ""}`.toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+function clearDragState() {
+  _dragPayload = null;
+  document.body.classList.remove("is-dragging-meme", "is-dragging-scene");
+  document.querySelectorAll(".drag-over-target, .is-dragging").forEach((n) => {
+    n.classList.remove("drag-over-target", "is-dragging");
+  });
+}
+
+function applyItemMemeChange(item, newMemeId) {
+  const prevMeme = item.meme_id ? (state.assets.memes || []).find((m) => m.id === item.meme_id) : null;
+  const nextMeme = newMemeId ? (state.assets.memes || []).find((m) => m.id === newMemeId) : null;
+  const memeSfxSet = getMemeBoundSfxSet();
+  item.meme_id = newMemeId || null;
+  if (!item.meme_id) {
+    if (item.sfx && ((prevMeme && item.sfx === prevMeme.default_sfx) || memeSfxSet.has(item.sfx))) {
+      item.sfx = null;
+    }
+  } else {
+    if (prevMeme?.default_sfx && item.sfx === prevMeme.default_sfx) {
+      item.sfx = null;
+    }
+    if (nextMeme?.type === "greenscreen" && state.autoSfx && nextMeme.default_sfx && (!item.sfx || item.sfx === "pop")) {
+      item.sfx = nextMeme.default_sfx;
+    }
+  }
+}
+
+function insertStandaloneMemeScene(memeId, insertAtIdx) {
+  if (!state.script || !memeId) return;
+  const m = (state.assets.memes || []).find((x) => x.id === memeId);
+  const newSc = {
+    id: "scene_meme_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+    kind: "meme_cutaway",
+    author: "MEME",
+    display_text: m ? m.name : memeId,
+    spoken_text: "",
+    voice_id: "nam_hai",
+    meme_id: memeId,
+    meme_max_sec: null,
+    sfx: null,
+    audio_fx: "none",
+    pause_after_sec: 0.1,
+  };
+  const pos = Math.max(0, Math.min(state.script.scenes.length, insertAtIdx));
+  state.script.scenes.splice(pos, 0, newSc);
+  renderScenesList();
+  if ($("#scrape-status")) {
+    $("#scrape-status").textContent = `🎭 Đã thả cảnh Meme "${m ? m.name : memeId}" vào vị trí #${pos + 1}!`;
+  }
+}
+
+function renderStudioMemeDock() {
+  const grid = $("#studio-meme-dock-grid");
+  const catsEl = $("#dock-meme-cats");
+  const cntEl = $("#dock-meme-count");
+  if (!grid || !catsEl) return;
+  const allMemes = state.assets.memes || [];
+  if (cntEl) cntEl.textContent = allMemes.length;
+
+  catsEl.innerHTML = MEME_CATEGORIES.map(
+    (c) => `<button type="button" class="meme-cat-chip ${_dockMemeCat === c.id ? "active" : ""}" data-dock-cat="${c.id}">${c.label}</button>`
+  ).join("");
+  catsEl.querySelectorAll("[data-dock-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      _dockMemeCat = btn.dataset.dockCat || "all";
+      renderStudioMemeDock();
+    });
+  });
+
+  const q = $("#inp-dock-meme-search")?.value || "";
+  const list = filterMemesList(_dockMemeCat, q);
+  if (!list.length) {
+    grid.innerHTML = `<div class="muted-xs" style="padding:12px;">Không tìm thấy meme nào khớp từ khóa "${escapeHtml(q)}". Bấm "🌐 Thêm Online" để tìm thêm từ GIPHY!</div>`;
+    return;
+  }
+  grid.innerHTML = list
+    .map((m) => {
+      const isGs = m.type === "greenscreen";
+      const src = `/assets/${m.file}`;
+      return `
+        <div class="meme-dock-tile" draggable="true" data-dock-meme="${escapeHtml(m.id)}" title="${escapeHtml(m.name)} — Kéo thả vào cảnh, tin nhắn chat hoặc khe giữa 2 cảnh!">
+          <div class="meme-dock-thumb">
+            <video src="${escapeHtml(src)}" muted loop playsinline preload="metadata"></video>
+            <span class="meme-dock-dur">${isGs ? "🟢 " : ""}${Number(m.duration_sec || 1.8).toFixed(1)}s</span>
+          </div>
+          <div class="meme-dock-name">${escapeHtml(m.name)}</div>
+        </div>`;
+    })
+    .join("");
+
+  grid.querySelectorAll(".meme-dock-tile").forEach((tile) => {
+    const vid = tile.querySelector("video");
+    const mid = tile.dataset.dockMeme;
+    if (vid) {
+      tile.addEventListener("mouseenter", () => vid.play().catch(() => {}));
+      tile.addEventListener("mouseleave", () => {
+        vid.pause();
+        vid.currentTime = 0;
+      });
+    }
+    tile.addEventListener("dragstart", (ev) => {
+      _dragPayload = { type: "meme", memeId: mid };
+      ev.dataTransfer.effectAllowed = "copyMove";
+      ev.dataTransfer.setData("text/plain", JSON.stringify(_dragPayload));
+      document.body.classList.add("is-dragging-meme");
+      tile.classList.add("is-dragging");
+    });
+    tile.addEventListener("dragend", () => clearDragState());
+  });
+}
+
+$("#btn-toggle-meme-dock")?.addEventListener("click", () => {
+  const dock = $("#studio-meme-dock");
+  if (!dock) return;
+  dock.classList.toggle("hidden");
+  if (!dock.classList.contains("hidden")) renderStudioMemeDock();
+});
+$("#btn-close-meme-dock")?.addEventListener("click", () => {
+  $("#studio-meme-dock")?.classList.add("hidden");
+});
+$("#inp-dock-meme-search")?.addEventListener("input", () => renderStudioMemeDock());
+$("#btn-dock-open-online")?.addEventListener("click", () => {
+  document.querySelector('.nav-item[data-tab="assets"]')?.click();
+  document.querySelector('.asset-tab[data-atab="memes"]')?.click();
+  $("#inp-online-meme-q")?.focus();
+});
+
+function renderMemePickerGrid() {
   const grid = $("#meme-picker-grid");
-  if (!modal || !grid) return;
-  _memePickerCallback = onPicked;
-  const titleEl = $("#meme-picker-title");
-  if (titleEl) titleEl.textContent = `🎭 Chọn nhanh Meme chèn vào cảnh #${sceneIdx + 1}`;
-
-  const memes = state.assets.memes || [];
+  const catsEl = $("#meme-picker-cats");
+  if (!grid) return;
+  if (catsEl) {
+    catsEl.innerHTML = MEME_CATEGORIES.map(
+      (c) => `<button type="button" class="meme-cat-chip ${_memePickerCat === c.id ? "active" : ""}" data-pick-cat="${c.id}">${c.label}</button>`
+    ).join("");
+    catsEl.querySelectorAll("[data-pick-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        _memePickerCat = btn.dataset.pickCat || "all";
+        renderMemePickerGrid();
+      });
+    });
+  }
+  const q = $("#inp-picker-meme-search")?.value || "";
+  const memes = filterMemesList(_memePickerCat, q);
   grid.innerHTML =
-    `<button type="button" class="meme-pick-card ${!currentMemeId ? "active" : ""}" data-pick-meme="">
+    `<button type="button" class="meme-pick-card ${!_memePickerCurrentId ? "active" : ""}" data-pick-meme="">
        <div class="meme-pick-none">🚫</div>
        <div class="meme-corner-title">Không chèn meme</div>
-       <div class="muted-xs">Chỉ hiện thẻ bình luận</div>
+       <div class="muted-xs">Bỏ meme ở vị trí này</div>
      </button>` +
     memes
       .map((m) => {
@@ -1435,13 +1623,13 @@ function openMemePicker(sceneIdx, currentMemeId, onPicked) {
         const badge = isGs ? "🟢 Phông xanh" : m.type === "sticker" ? "✨ Sticker" : "🎬 Cắt cảnh";
         const src = `/assets/${m.file}`;
         return `
-          <button type="button" class="meme-pick-card ${currentMemeId === m.id ? "active" : ""}" data-pick-meme="${escapeHtml(m.id)}">
+          <button type="button" class="meme-pick-card ${_memePickerCurrentId === m.id ? "active" : ""}" data-pick-meme="${escapeHtml(m.id)}">
             <div class="meme-stage">
               <video src="${escapeHtml(src)}" muted loop playsinline preload="metadata"></video>
               <span class="meme-type-badge ${isGs ? "gs" : "cut"}">${badge}</span>
             </div>
             <div class="meme-corner-title" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</div>
-            <div class="muted-xs">${Number(m.duration_sec || 1.8).toFixed(1)}s${m.default_sfx ? ` · 🔔 ${escapeHtml(m.default_sfx)}` : ""}</div>
+            <div class="muted-xs">⏱️ ${Number(m.duration_sec || 1.8).toFixed(1)}s${m.default_sfx ? ` · 🔔 ${escapeHtml(m.default_sfx)}` : ""}</div>
           </button>`;
       })
       .join("");
@@ -1457,11 +1645,29 @@ function openMemePicker(sceneIdx, currentMemeId, onPicked) {
     }
     btn.addEventListener("click", () => {
       const pickedId = btn.dataset.pickMeme || "";
-      modal.classList.add("hidden");
+      $("#meme-picker-modal")?.classList.add("hidden");
       if (_memePickerCallback) _memePickerCallback(pickedId);
     });
   });
+}
 
+$("#inp-picker-meme-search")?.addEventListener("input", () => renderMemePickerGrid());
+
+function openMemePicker(sceneIdxOrTitle, currentMemeId, onPicked) {
+  const modal = $("#meme-picker-modal");
+  if (!modal) return;
+  _memePickerCallback = onPicked;
+  _memePickerCurrentId = currentMemeId || "";
+  const titleEl = $("#meme-picker-title");
+  if (titleEl) {
+    titleEl.textContent =
+      typeof sceneIdxOrTitle === "string"
+        ? sceneIdxOrTitle
+        : `🎭 Chọn nhanh Meme chèn vào cảnh #${sceneIdxOrTitle + 1}`;
+  }
+  if ($("#inp-picker-meme-search")) $("#inp-picker-meme-search").value = "";
+  _memePickerCat = "all";
+  renderMemePickerGrid();
   modal.classList.remove("hidden");
 }
 
@@ -1560,6 +1766,60 @@ function renderSceneSidePreview(sideEl, sc, idx, cardEl) {
   });
 }
 
+function renderInlineMemeChipHtml(memeId, attrName, idxVal, placeholder = "🎭 + Chèn / Thả Meme vào dòng này") {
+  const m = memeId ? (state.assets.memes || []).find((x) => x.id === memeId) : null;
+  if (!m) {
+    return `<button type="button" class="inline-meme-chip empty" ${attrName}="${idxVal}" title="Bấm chọn Meme hoặc kéo thả Meme từ Khay vào đây">${placeholder}</button>`;
+  }
+  const src = `/assets/${m.file}`;
+  const isGs = m.type === "greenscreen";
+  return `
+    <span class="inline-meme-chip" draggable="true" ${attrName}="${idxVal}" data-drag-meme-id="${escapeHtml(m.id)}" title="${escapeHtml(m.name)} (${Number(m.duration_sec || 1.8).toFixed(1)}s) — Bấm để đổi hoặc kéo sang chỗ khác">
+      <video src="${escapeHtml(src)}" muted loop playsinline preload="metadata"></video>
+      <span>${isGs ? "🟢" : "🎬"} ${escapeHtml(m.name)}</span>
+      <button type="button" class="inline-meme-clear" ${attrName}-clear="${idxVal}" title="Bỏ meme này">✕</button>
+    </span>`;
+}
+
+function makeSceneDropGap(insertIdx, totalScenes) {
+  const gap = document.createElement("div");
+  gap.className = "scene-drop-gap";
+  gap.dataset.dropGap = String(insertIdx);
+  gap.textContent =
+    insertIdx === 0
+      ? "🎯 Thả Meme / Cảnh lên đầu kịch bản"
+      : insertIdx >= totalScenes
+      ? "🎯 Thả Meme / Cảnh xuống cuối kịch bản"
+      : `🎯 Thả Meme vào giữa cảnh #${insertIdx} và #${insertIdx + 1}`;
+  gap.addEventListener("dragover", (ev) => {
+    if (!_dragPayload || (_dragPayload.type !== "meme" && _dragPayload.type !== "scene")) return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = _dragPayload.type === "meme" ? "copy" : "move";
+    gap.classList.add("drag-over-target");
+  });
+  gap.addEventListener("dragleave", () => gap.classList.remove("drag-over-target"));
+  gap.addEventListener("drop", (ev) => {
+    ev.preventDefault();
+    gap.classList.remove("drag-over-target");
+    const payload = _dragPayload;
+    clearDragState();
+    if (!payload || !state.script) return;
+    if (payload.type === "meme" && payload.memeId) {
+      insertStandaloneMemeScene(payload.memeId, insertIdx);
+    } else if (payload.type === "scene" && typeof payload.fromIdx === "number") {
+      const from = payload.fromIdx;
+      let to = insertIdx;
+      if (from === to || from + 1 === to) return;
+      const [moved] = state.script.scenes.splice(from, 1);
+      if (from < to) to -= 1;
+      state.script.scenes.splice(to, 0, moved);
+      renderScenesList();
+      if ($("#scrape-status")) $("#scrape-status").textContent = `↕️ Đã di chuyển cảnh sang vị trí #${to + 1}!`;
+    }
+  });
+  return gap;
+}
+
 function renderScenesList() {
   const scenes = state.script?.scenes || [];
   $("#scene-count").textContent = scenes.length;
@@ -1570,22 +1830,243 @@ function renderScenesList() {
   const sfxOpts = `<option value="">Không SFX</option>` + state.assets.sfx.map((s) => `<option value="${s.id}">${s.id}</option>`).join("");
   const voiceOpts = state.voices.map((v) => `<option value="${v.id}">${v.label}</option>`).join("");
 
+  if (scenes.length) {
+    list.appendChild(makeSceneDropGap(0, scenes.length));
+  }
+
   scenes.forEach((sc, idx) => {
     const el = document.createElement("div");
     el.className = "scene-card";
+    el.dataset.sceneIdx = String(idx);
+
+    // ----- STANDALONE DRAGGABLE MEME CUTAWAY SCENE -----
+    if (sc.kind === "meme_cutaway") {
+      el.classList.add("is-meme-cutaway");
+      const mObj = sc.meme_id ? (state.assets.memes || []).find((m) => m.id === sc.meme_id) : null;
+      const mSrc = mObj ? `/assets/${mObj.file}` : "";
+      el.innerHTML = `
+        <div class="scene-top">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="drag-handle" draggable="true" data-drag-scene="${idx}" title="Kéo thả để di chuyển cảnh Meme này đến bất kỳ vị trí nào">⋮⋮</span>
+            <span class="pill fresh">#${idx + 1} · 🎭 Cảnh cắt Meme riêng</span>
+            <strong>${escapeHtml(mObj ? mObj.name : "Chưa chọn Meme")}</strong>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn secondary small" data-act="pick-cutaway-meme" style="padding:3px 9px;font-size:11.5px;">🎨 Đổi Meme</button>
+            <button class="btn ghost small" data-act="move-up" ${idx === 0 ? "disabled" : ""}>↑</button>
+            <button class="btn ghost small" data-act="move-down" ${idx === scenes.length - 1 ? "disabled" : ""}>↓</button>
+            <button class="btn danger small" data-act="del" title="Xóa cảnh meme">✕</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px;align-items:center;">
+          <div class="meme-stage">
+            ${
+              mSrc
+                ? `<video class="meme-corner-vid" src="${escapeHtml(mSrc)}" muted loop playsinline autoplay preload="metadata"></video>`
+                : `<button type="button" class="meme-stage-empty" data-act="pick-cutaway-meme">🎭 Chọn Meme</button>`
+            }
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="scene-controls" style="margin-top:0;">
+              <select class="select-clean compact" data-field="meme_id">${memeOpts}</select>
+              <select class="select-clean compact" data-field="sfx">${sfxOpts}</select>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <label class="muted-xs" style="display:inline-flex;align-items:center;gap:5px;">
+                ⏱️ Thời lượng tối đa:
+                <input type="number" min="0" max="8" step="0.2" class="input-clean compact" data-field="meme_max_sec" value="${sc.meme_max_sec || 0}" style="width:68px;padding:3px 6px;" />s
+                <i>(0 = chạy trọn clip gốc ${mObj ? Number(mObj.duration_sec || 1.8).toFixed(1) + "s" : ""})</i>
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+      el.querySelector('[data-field="meme_id"]').value = sc.meme_id || "";
+      el.querySelector('[data-field="sfx"]').value = sc.sfx || "";
+      el.querySelector(".meme-corner-vid")?.play().catch(() => {});
+
+      const dragH = el.querySelector("[data-drag-scene]");
+      dragH?.addEventListener("dragstart", (ev) => {
+        _dragPayload = { type: "scene", fromIdx: idx };
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", JSON.stringify(_dragPayload));
+        document.body.classList.add("is-dragging-scene");
+        el.classList.add("is-dragging");
+      });
+      dragH?.addEventListener("dragend", () => clearDragState());
+
+      el.addEventListener("dragover", (ev) => {
+        if (_dragPayload?.type !== "meme") return;
+        ev.preventDefault();
+        el.classList.add("drag-over-target");
+      });
+      el.addEventListener("dragleave", () => el.classList.remove("drag-over-target"));
+      el.addEventListener("drop", (ev) => {
+        if (_dragPayload?.type !== "meme") return;
+        ev.preventDefault();
+        const mid = _dragPayload.memeId;
+        clearDragState();
+        sc.meme_id = mid;
+        const nm = (state.assets.memes || []).find((x) => x.id === mid);
+        sc.display_text = nm ? nm.name : mid;
+        renderScenesList();
+      });
+
+      el.querySelectorAll('[data-act="pick-cutaway-meme"]').forEach((btn) =>
+        btn.addEventListener("click", () => {
+          openMemePicker(`🎭 Đổi Meme cho cảnh cắt #${idx + 1}`, sc.meme_id || "", (pickedId) => {
+            if (!pickedId) {
+              state.script.scenes.splice(idx, 1);
+            } else {
+              sc.meme_id = pickedId;
+              const nm = (state.assets.memes || []).find((x) => x.id === pickedId);
+              sc.display_text = nm ? nm.name : pickedId;
+            }
+            renderScenesList();
+          });
+        })
+      );
+      el.querySelector('[data-field="meme_id"]')?.addEventListener("change", (ev) => {
+        sc.meme_id = ev.target.value || null;
+        renderScenesList();
+      });
+      el.querySelector('[data-field="sfx"]')?.addEventListener("change", (ev) => {
+        sc.sfx = ev.target.value || null;
+      });
+      el.querySelector('[data-field="meme_max_sec"]')?.addEventListener("input", (ev) => {
+        const v = parseFloat(ev.target.value) || 0;
+        sc.meme_max_sec = v > 0 ? v : null;
+      });
+      el.querySelector('[data-act="move-up"]')?.addEventListener("click", () => {
+        if (idx <= 0) return;
+        [scenes[idx - 1], scenes[idx]] = [scenes[idx], scenes[idx - 1]];
+        renderScenesList();
+      });
+      el.querySelector('[data-act="move-down"]')?.addEventListener("click", () => {
+        if (idx >= scenes.length - 1) return;
+        [scenes[idx], scenes[idx + 1]] = [scenes[idx + 1], scenes[idx]];
+        renderScenesList();
+      });
+      el.querySelector('[data-act="del"]')?.addEventListener("click", () => {
+        scenes.splice(idx, 1);
+        renderScenesList();
+      });
+
+      list.appendChild(el);
+      list.appendChild(makeSceneDropGap(idx + 1, scenes.length));
+      return;
+    }
+
     const isX = sc.kind === "x_translate" && sc.x_data;
     const isChat = sc.kind === "chat_reveal";
     const isChain = sc.kind === "comment_chain" || sc.kind === "threads_stack";
+    const isRawText = _rawTextModeScenes.has(sc.id);
     const hasImages = (sc.images || []).length > 0;
     const hasOcrApplied = hasImages && (sc.spoken_text || "").trim().length > (sc.display_text || "").trim().length + 18;
+    const canSplitText = (sc.kind === "threads_post" || sc.kind === "threads_comment") && (sc.display_text || "").trim().length >= 36;
 
     const isPostScene = sc.kind === "threads_post" || sc.kind === "x_translate" || sc.kind === "chat_reveal";
     const effHideAuthor = Boolean((isPostScene ? state.script?.hide_post_author : state.script?.hide_comment_authors) || sc.hide_author);
     const effHideMentions = Boolean((!isPostScene && state.script?.hide_mentioned_names) || sc.hide_mentions);
 
+    const chatBubblesHtml = isChat
+      ? isRawText
+        ? `<div class="chat-editor-head">
+             <span class="muted-xs">💬 Chế độ nhập nhanh dạng văn bản (mỗi dòng 1 tin nhắn Nam: / Nữ:)</span>
+             <button type="button" class="btn secondary small" data-act="toggle-raw-mode" style="padding:2px 8px;font-size:11px;">🎭 Chuyển sang kéo-thả từng tin nhắn</button>
+           </div>
+           <textarea rows="4" class="input-clean" data-field="chat_lines">${escapeHtml((sc.chat_messages || []).map((m) => `${m.sender === "right" ? "Nữ" : "Nam"}: ${m.text}`).join("\n"))}</textarea>`
+        : `<div class="chat-editor-head">
+             <span class="muted-xs">💬 <strong>Đoạn Chat (${(sc.chat_messages || []).length} tin nhắn)</strong> — Kéo thả Meme vào bất kỳ tin nhắn nào để chèn ngay giữa cuộc trò chuyện!</span>
+             <div style="display:flex;gap:5px;">
+               <button type="button" class="btn ghost small" data-act="toggle-raw-mode" style="padding:2px 8px;font-size:11px;">📝 Sửa dạng text</button>
+               <button type="button" class="btn secondary small" data-act="add-chat-msg" style="padding:2px 8px;font-size:11px;">+ Thêm tin nhắn</button>
+             </div>
+           </div>
+           <div class="chat-editor-list">
+             ${(sc.chat_messages || [])
+               .map(
+                 (m, mi) => `
+                   <div class="chat-bubble-row side-${m.sender === "right" ? "right" : "left"} ${m.is_twist ? "is-twist" : ""}" data-chat-row="${mi}">
+                     <div class="chat-bubble-top">
+                       <span class="drag-handle" draggable="true" data-drag-chat="${mi}" title="Kéo thả để đổi thứ tự tin nhắn">⋮⋮</span>
+                       <button type="button" class="chat-sender-btn ${m.sender === "right" ? "right" : "left"}" data-chat-sender="${mi}" title="Bấm để đổi bên Trái (Nam) / Phải (Nữ)">${m.sender === "right" ? "👩 Nữ (Phải)" : "👨 Nam (Trái)"}</button>
+                       <select class="select-clean compact" data-chat-voice="${mi}" style="width:155px;padding:2px 6px;font-size:11px;">${voiceOpts}</select>
+                       <select class="select-clean compact" data-chat-sfx="${mi}" style="width:112px;padding:2px 6px;font-size:11px;">${sfxOpts}</select>
+                       <label class="muted-xs" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;margin-left:auto;" title="Nhấn Zoom Punch & Twist cho tin nhắn này">
+                         <input type="checkbox" data-chat-twist="${mi}" ${m.is_twist ? "checked" : ""} />
+                         <span>⚡ Twist</span>
+                       </label>
+                       <button type="button" class="btn ghost small" data-chat-del="${mi}" style="padding:1px 6px;font-size:11px;color:#fca5a5;" title="Xóa tin nhắn này">✕</button>
+                     </div>
+                     <textarea rows="1" class="input-clean nested-reply-input" data-chat-text="${mi}" placeholder="Nội dung tin nhắn...">${escapeHtml(m.text || "")}</textarea>
+                     <div class="inline-meme-bar">
+                       <span class="muted-xs">🎭 Meme ngay sau/trong tin nhắn #${mi + 1}:</span>
+                       ${renderInlineMemeChipHtml(m.meme_id, "data-chat-meme-pick", mi, "🎭 + Chèn / Thả Meme vào tin nhắn này")}
+                     </div>
+                   </div>`
+               )
+               .join("")}
+           </div>`
+      : "";
+
+    const chainItemsHtml = isChain
+      ? isRawText
+        ? `<div class="chat-editor-head">
+             <span class="muted-xs">💡 Dòng bắt đầu bằng <code>&gt;</code> là phản hồi lồng; thêm <code>[TWIST]</code> để nhấn câu chốt</span>
+             <button type="button" class="btn secondary small" data-act="toggle-raw-mode" style="padding:2px 8px;font-size:11px;">🎭 Chuyển sang kéo-thả từng dòng</button>
+           </div>
+           <textarea rows="4" class="input-clean" data-field="chain_lines" placeholder="Mỗi dòng 1 comment nối tiếp...">${escapeHtml(
+             (sc.chain_items || [])
+               .map((it) => `${it.is_reply ? "> " : ""}${it.author}: ${String(it.text || "").replace(/\s*\n+\s*/g, " ")}${it.is_twist ? " [TWIST]" : ""}`)
+               .join("\n")
+           )}</textarea>`
+        : `<div class="chat-editor-head">
+             <span class="muted-xs">🧵 <strong>Chuỗi bình luận (${(sc.chain_items || []).length} dòng)</strong> — Chèn / kéo thả Meme riêng cho từng bình luận!</span>
+             <div style="display:flex;gap:5px;">
+               <button type="button" class="btn ghost small" data-act="toggle-raw-mode" style="padding:2px 8px;font-size:11px;">📝 Sửa dạng text</button>
+               <button type="button" class="btn secondary small" data-act="add-chain-item" style="padding:2px 8px;font-size:11px;">+ Thêm dòng</button>
+             </div>
+           </div>
+           <div class="chain-editor-list">
+             ${(sc.chain_items || [])
+               .map((it, ci) => {
+                 const cImgs = (it.images || [])
+                   .map(
+                     (u, imIdx) =>
+                       `<div class="thumb-wrap"><img class="thumb-img small" src="${escapeHtml(imgProxyUrl(u))}" title="${escapeHtml(it.author)}" onerror="this.closest('.thumb-wrap')?.remove()" /><button class="thumb-del" data-del-chain-img="${ci}:${imIdx}" title="Bỏ ảnh này">✕</button></div>`
+                   )
+                   .join("");
+                 return `
+                   <div class="chain-item-row ${it.is_reply ? "is-reply" : ""} ${it.is_twist ? "is-twist" : ""}" data-chain-row="${ci}">
+                     <div class="chat-bubble-top">
+                       <span class="drag-handle" draggable="true" data-drag-chain="${ci}" title="Kéo thả để đổi thứ tự bình luận">⋮⋮</span>
+                       <button type="button" class="chat-sender-btn ${it.is_reply ? "right" : "left"}" data-chain-rep="${ci}" title="Chuyển giữa Comment chính và Phản hồi lồng (↳)">${it.is_reply ? "↳ Rep" : "💬 Gốc"}</button>
+                       <input type="text" class="input-clean compact" data-chain-author="${ci}" value="${escapeHtml(it.author || "")}" style="width:120px;padding:2px 6px;font-size:11.5px;" placeholder="Tác giả" />
+                       <select class="select-clean compact" data-chain-voice="${ci}" style="width:145px;padding:2px 6px;font-size:11px;">${voiceOpts}</select>
+                       <select class="select-clean compact" data-chain-sfx="${ci}" style="width:105px;padding:2px 6px;font-size:11px;">${sfxOpts}</select>
+                       <label class="muted-xs" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;margin-left:auto;">
+                         <input type="checkbox" data-chain-twist="${ci}" ${it.is_twist ? "checked" : ""} />
+                         <span>⚡ Twist</span>
+                       </label>
+                       <button type="button" class="btn ghost small" data-chain-del="${ci}" style="padding:1px 6px;font-size:11px;color:#fca5a5;" title="Xóa dòng này">✕</button>
+                     </div>
+                     <textarea rows="1" class="input-clean nested-reply-input" data-chain-text="${ci}" placeholder="Nội dung bình luận...">${escapeHtml(it.text || "")}</textarea>
+                     ${cImgs ? `<div class="thumb-strip" style="margin-top:2px;">${cImgs}</div>` : ""}
+                     <div class="inline-meme-bar">
+                       <span class="muted-xs">🎭 Meme dòng #${ci + 1}:</span>
+                       ${renderInlineMemeChipHtml(it.meme_id, "data-chain-meme-pick", ci, "🎭 + Chèn / Thả Meme vào bình luận này")}
+                     </div>
+                   </div>`;
+               })
+               .join("")}
+           </div>`
+      : "";
+
     el.innerHTML = `
       <div class="scene-top">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="drag-handle" draggable="true" data-drag-scene="${idx}" title="Kéo thả để sắp xếp lại thứ tự cảnh">⋮⋮</span>
           <span class="pill neutral">#${idx + 1} · ${sc.kind}</span>
           <strong>@${escapeHtml(sc.author || "user")}</strong>
           ${effHideAuthor ? `<span class="privacy-pill-on" title="Tên & avatar người này sẽ được che khi xuất video">🙈 Che tên</span>` : ""}
@@ -1614,6 +2095,7 @@ function renderScenesList() {
             <input type="checkbox" data-field="plot_twist_flash" ${sc.plot_twist_flash ? "checked" : ""} />
             <span>⚡ Flash đỏ</span>
           </label>
+          ${canSplitText ? `<button class="btn ghost small" data-act="split-scene" title="Tách đoạn văn dài này làm 2 cảnh để chèn Meme vào giữa!">✂️ Tách</button>` : ""}
           <button class="btn ghost small" data-act="move-up" title="Đẩy cảnh lên trên" ${idx === 0 ? "disabled" : ""}>↑</button>
           <button class="btn ghost small" data-act="move-down" title="Đẩy cảnh xuống dưới" ${idx === scenes.length - 1 ? "disabled" : ""}>↓</button>
           <button class="btn ghost small" data-act="preview-tts" title="Nghe thử giọng đọc cảnh này">🔊</button>
@@ -1630,26 +2112,9 @@ function renderScenesList() {
                    <textarea rows="2" class="input-clean" data-field="x_trans" placeholder="Bản dịch">${escapeHtml(sc.x_data.translated_text)}</textarea>
                  </div>`
               : isChat
-              ? `<textarea rows="3" class="input-clean" data-field="chat_lines">${escapeHtml(sc.chat_messages.map((m) => `${m.sender === "right" ? "Nữ" : "Nam"}: ${m.text}`).join("\n"))}</textarea>`
+              ? chatBubblesHtml
               : isChain
-              ? `<textarea rows="4" class="input-clean" data-field="chain_lines" placeholder="Mỗi dòng 1 comment nối tiếp (dùng > ở đầu cho phản hồi lồng nhau):&#10;Minh Đức: Nội dung 1&#10;> Hoàng Phúc: Cú phản dame [TWIST]">${escapeHtml(
-                  (sc.chain_items || [])
-                    .map((it) => `${it.is_reply ? "> " : ""}${it.author}: ${String(it.text || "").replace(/\s*\n+\s*/g, " ")}${it.is_twist ? " [TWIST]" : ""}`)
-                    .join("\n")
-                )}</textarea>
-                 ${
-                   (sc.chain_items || []).some((it) => (it.images || []).length)
-                     ? `<div class="thumb-strip" style="margin-top:6px;">${(sc.chain_items || [])
-                         .flatMap((it, ci) =>
-                           (it.images || []).map(
-                             (u, imIdx) =>
-                               `<div class="thumb-wrap"><img class="thumb-img" src="${escapeHtml(imgProxyUrl(u))}" title="${escapeHtml(it.author)}" onerror="this.closest('.thumb-wrap')?.remove()" /><button class="thumb-del" data-del-chain-img="${ci}:${imIdx}" title="Bỏ ảnh này">✕</button></div>`
-                           )
-                         )
-                         .join("")}</div>`
-                     : ""
-                 }
-                 <div class="muted-xs" style="margin-top:4px;">💡 Dòng bắt đầu bằng <code>&gt;</code> là phản hồi lồng bên dưới; thêm <code>[TWIST]</code> ở cuối câu chốt để nháy đỏ + Vine Boom.</div>`
+              ? chainItemsHtml
               : `<textarea rows="2" class="input-clean" data-field="display_text" placeholder="Nội dung thẻ (có thể để trống nếu chỉ hiện ảnh)">${escapeHtml(sc.display_text)}</textarea>
                  ${
                    hasImages || (sc.videos || []).length
@@ -1731,6 +2196,10 @@ function renderScenesList() {
                                    </div>
                                    <textarea rows="1" class="input-clean nested-reply-input" data-nr-text="${rIdx}" placeholder="Nội dung phản hồi...">${escapeHtml(nr.text || "")}</textarea>
                                    ${nrImgs ? `<div class="thumb-strip" style="margin-top:4px;">${nrImgs}</div>` : ""}
+                                   <div class="inline-meme-bar">
+                                     ${renderInlineMemeChipHtml(nr.meme_id, "data-nr-meme-pick", rIdx, "🎭 + Chèn / Thả Meme cho rep này")}
+                                     <select class="select-clean compact" data-nr-sfx="${rIdx}" style="width:105px;padding:2px 5px;font-size:10.5px;">${sfxOpts}</select>
+                                   </div>
                                  </div>
                                </div>`;
                            })
@@ -1786,8 +2255,469 @@ function renderScenesList() {
       sc.nested_replies.forEach((nr, rIdx) => {
         const selV = el.querySelector(`[data-nr-voice="${rIdx}"]`);
         if (selV) selV.value = nr.voice_id || "nu_tre";
+        const selS = el.querySelector(`[data-nr-sfx="${rIdx}"]`);
+        if (selS) selS.value = nr.sfx || "";
       });
     }
+    if (isChat && !isRawText && Array.isArray(sc.chat_messages)) {
+      sc.chat_messages.forEach((m, mi) => {
+        const sv = el.querySelector(`[data-chat-voice="${mi}"]`);
+        if (sv) sv.value = m.voice_id || (m.sender === "right" ? "nu_tre" : "nam_tram");
+        const ss = el.querySelector(`[data-chat-sfx="${mi}"]`);
+        if (ss) ss.value = m.sfx || "";
+      });
+    }
+    if (isChain && !isRawText && Array.isArray(sc.chain_items)) {
+      sc.chain_items.forEach((it, ci) => {
+        const sv = el.querySelector(`[data-chain-voice="${ci}"]`);
+        if (sv) sv.value = it.voice_id || (ci % 2 === 0 ? "nam_hai" : "nu_tre");
+        const ss = el.querySelector(`[data-chain-sfx="${ci}"]`);
+        if (ss) ss.value = it.sfx || "";
+      });
+    }
+
+    // Play mini inline meme videos on hover
+    el.querySelectorAll(".inline-meme-chip video").forEach((v) => {
+      const chip = v.closest(".inline-meme-chip");
+      chip?.addEventListener("mouseenter", () => v.play().catch(() => {}));
+      chip?.addEventListener("mouseleave", () => {
+        v.pause();
+        v.currentTime = 0;
+      });
+    });
+
+    // Scene card drag-handle for reordering
+    const sceneDragH = el.querySelector("[data-drag-scene]");
+    sceneDragH?.addEventListener("dragstart", (ev) => {
+      _dragPayload = { type: "scene", fromIdx: idx };
+      ev.dataTransfer.effectAllowed = "move";
+      ev.dataTransfer.setData("text/plain", JSON.stringify(_dragPayload));
+      document.body.classList.add("is-dragging-scene");
+      el.classList.add("is-dragging");
+    });
+    sceneDragH?.addEventListener("dragend", () => clearDragState());
+
+    // Split long scene into 2 scenes so user can drop a meme mid-story!
+    el.querySelector('[data-act="split-scene"]')?.addEventListener("click", () => {
+      const raw = (sc.display_text || "").trim();
+      if (!raw) return;
+      const lines = raw.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+      let partA = "";
+      let partB = "";
+      if (lines.length >= 2) {
+        const mid = Math.ceil(lines.length / 2);
+        partA = lines.slice(0, mid).join("\n");
+        partB = lines.slice(mid).join("\n");
+      } else {
+        const sents = raw.split(/(?<=[.!?…])\s+/).filter(Boolean);
+        if (sents.length >= 2) {
+          const mid = Math.ceil(sents.length / 2);
+          partA = sents.slice(0, mid).join(" ");
+          partB = sents.slice(mid).join(" ");
+        } else {
+          const words = raw.split(/\s+/);
+          const mid = Math.ceil(words.length / 2);
+          partA = words.slice(0, mid).join(" ");
+          partB = words.slice(mid).join(" ");
+        }
+      }
+      if (!partA || !partB) return;
+      sc.display_text = partA;
+      sc.spoken_text = partA;
+      const second = {
+        ...JSON.parse(JSON.stringify(sc)),
+        id: "scene_split_" + Date.now(),
+        display_text: partB,
+        spoken_text: partB,
+        images: [],
+        videos: [],
+        nested_replies: [],
+        meme_reason: null,
+      };
+      sc.meme_id = null;
+      sc.meme_reason = null;
+      scenes.splice(idx + 1, 0, second);
+      renderScenesList();
+      if ($("#scrape-status")) {
+        $("#scrape-status").textContent = `✂️ Đã tách cảnh #${idx + 1} thành 2 phần — giờ bro có thể kéo thả Meme vào giữa 2 phần này!`;
+      }
+    });
+
+    // Toggle raw text vs interactive per-message mode on chat_reveal / comment_chain
+    el.querySelector('[data-act="toggle-raw-mode"]')?.addEventListener("click", () => {
+      if (_rawTextModeScenes.has(sc.id)) _rawTextModeScenes.delete(sc.id);
+      else _rawTextModeScenes.add(sc.id);
+      renderScenesList();
+    });
+
+    // ---- INTERACTIVE CHAT BUBBLE HANDLERS (mid-chat memes + drag-drop!) ----
+    el.querySelector('[data-act="add-chat-msg"]')?.addEventListener("click", () => {
+      if (!Array.isArray(sc.chat_messages)) sc.chat_messages = [];
+      const last = sc.chat_messages[sc.chat_messages.length - 1];
+      const nextRight = last ? last.sender !== "right" : false;
+      sc.chat_messages.push({
+        sender: nextRight ? "right" : "left",
+        name: nextRight ? "Nữ" : "Nam",
+        text: "",
+        spoken_text: "",
+        voice_id: nextRight ? "nu_tre" : "nam_tram",
+        is_twist: false,
+        sfx: state.autoSfx ? "pop" : null,
+        audio_fx: "none",
+        meme_id: null,
+      });
+      renderScenesList();
+    });
+
+    el.querySelectorAll("[data-chat-sender]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mi = parseInt(btn.dataset.chatSender, 10);
+        const m = sc.chat_messages?.[mi];
+        if (!m) return;
+        const toRight = m.sender !== "right";
+        m.sender = toRight ? "right" : "left";
+        m.name = toRight ? "Nữ" : "Nam";
+        m.voice_id = toRight ? "nu_tre" : "nam_tram";
+        renderScenesList();
+      });
+    });
+    el.querySelectorAll("[data-chat-voice]").forEach((sel) => {
+      sel.addEventListener("change", (ev) => {
+        const mi = parseInt(sel.dataset.chatVoice, 10);
+        if (sc.chat_messages?.[mi]) sc.chat_messages[mi].voice_id = ev.target.value;
+      });
+    });
+    el.querySelectorAll("[data-chat-sfx]").forEach((sel) => {
+      sel.addEventListener("change", (ev) => {
+        const mi = parseInt(sel.dataset.chatSfx, 10);
+        if (sc.chat_messages?.[mi]) sc.chat_messages[mi].sfx = ev.target.value || null;
+      });
+    });
+    el.querySelectorAll("[data-chat-twist]").forEach((cb) => {
+      cb.addEventListener("change", (ev) => {
+        const mi = parseInt(cb.dataset.chatTwist, 10);
+        if (sc.chat_messages?.[mi]) {
+          sc.chat_messages[mi].is_twist = Boolean(ev.target.checked);
+          renderScenesList();
+        }
+      });
+    });
+    el.querySelectorAll("[data-chat-text]").forEach((ta) => {
+      ta.addEventListener("input", (ev) => {
+        const mi = parseInt(ta.dataset.chatText, 10);
+        if (sc.chat_messages?.[mi]) {
+          sc.chat_messages[mi].text = ev.target.value;
+          sc.chat_messages[mi].spoken_text = ev.target.value;
+        }
+      });
+    });
+    el.querySelectorAll("[data-chat-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mi = parseInt(btn.dataset.chatDel, 10);
+        sc.chat_messages?.splice(mi, 1);
+        renderScenesList();
+      });
+    });
+    el.querySelectorAll("[data-chat-meme-pick]").forEach((chip) => {
+      chip.addEventListener("click", (ev) => {
+        if (ev.target.closest("[data-chat-meme-pick-clear]")) return;
+        const mi = parseInt(chip.dataset.chatMemePick, 10);
+        const m = sc.chat_messages?.[mi];
+        if (!m) return;
+        openMemePicker(`🎭 Chèn Meme vào tin nhắn #${mi + 1} (Cảnh #${idx + 1})`, m.meme_id || "", (pickedId) => {
+          applyItemMemeChange(m, pickedId || "");
+          renderScenesList();
+        });
+      });
+      if (chip.dataset.dragMemeId) {
+        chip.addEventListener("dragstart", (ev) => {
+          ev.stopPropagation();
+          _dragPayload = { type: "meme", memeId: chip.dataset.dragMemeId };
+          ev.dataTransfer.effectAllowed = "copyMove";
+          ev.dataTransfer.setData("text/plain", JSON.stringify(_dragPayload));
+          document.body.classList.add("is-dragging-meme");
+        });
+        chip.addEventListener("dragend", () => clearDragState());
+      }
+    });
+    el.querySelectorAll("[data-chat-meme-pick-clear]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const mi = parseInt(btn.dataset.chatMemePickClear, 10);
+        const m = sc.chat_messages?.[mi];
+        if (m) {
+          applyItemMemeChange(m, "");
+          renderScenesList();
+        }
+      });
+    });
+    // Chat bubble drag reorder & meme drop target!
+    el.querySelectorAll("[data-drag-chat]").forEach((h) => {
+      h.addEventListener("dragstart", (ev) => {
+        ev.stopPropagation();
+        const fromMi = parseInt(h.dataset.dragChat, 10);
+        _dragPayload = { type: "chat_msg", sceneIdx: idx, fromMi };
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", JSON.stringify(_dragPayload));
+        h.closest(".chat-bubble-row")?.classList.add("is-dragging");
+      });
+      h.addEventListener("dragend", () => clearDragState());
+    });
+    el.querySelectorAll("[data-chat-row]").forEach((row) => {
+      const mi = parseInt(row.dataset.chatRow, 10);
+      row.addEventListener("dragover", (ev) => {
+        if (!_dragPayload) return;
+        if (_dragPayload.type === "meme" || (_dragPayload.type === "chat_msg" && _dragPayload.sceneIdx === idx)) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          row.classList.add("drag-over-target");
+        }
+      });
+      row.addEventListener("dragleave", () => row.classList.remove("drag-over-target"));
+      row.addEventListener("drop", (ev) => {
+        if (!_dragPayload) return;
+        if (_dragPayload.type === "meme" && _dragPayload.memeId) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const mid = _dragPayload.memeId;
+          clearDragState();
+          const m = sc.chat_messages?.[mi];
+          if (m) {
+            applyItemMemeChange(m, mid);
+            renderScenesList();
+            if ($("#scrape-status")) $("#scrape-status").textContent = `🎭 Đã thả Meme vào tin nhắn #${mi + 1} trong đoạn chat!`;
+          }
+        } else if (_dragPayload.type === "chat_msg" && _dragPayload.sceneIdx === idx) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const fromMi = _dragPayload.fromMi;
+          clearDragState();
+          if (fromMi !== mi && sc.chat_messages?.[fromMi]) {
+            const [moved] = sc.chat_messages.splice(fromMi, 1);
+            sc.chat_messages.splice(mi, 0, moved);
+            renderScenesList();
+          }
+        }
+      });
+    });
+
+    // ---- INTERACTIVE COMMENT CHAIN / THREADS STACK HANDLERS ----
+    el.querySelector('[data-act="add-chain-item"]')?.addEventListener("click", () => {
+      if (!Array.isArray(sc.chain_items)) sc.chain_items = [];
+      sc.chain_items.push({
+        author: "netizen_" + (sc.chain_items.length + 1),
+        timestamp: "2 phút",
+        text: "",
+        spoken_text: "",
+        voice_id: sc.chain_items.length % 2 === 0 ? "nam_hai" : "nu_tre",
+        images: [],
+        likes: "168",
+        is_reply: sc.chain_items.length > 0,
+        is_twist: false,
+        sfx: state.autoSfx ? "pop" : null,
+        audio_fx: "none",
+        meme_id: null,
+      });
+      renderScenesList();
+    });
+    el.querySelectorAll("[data-chain-rep]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ci = parseInt(btn.dataset.chainRep, 10);
+        if (sc.chain_items?.[ci]) {
+          sc.chain_items[ci].is_reply = !sc.chain_items[ci].is_reply;
+          renderScenesList();
+        }
+      });
+    });
+    el.querySelectorAll("[data-chain-author]").forEach((inp) => {
+      inp.addEventListener("input", (ev) => {
+        const ci = parseInt(inp.dataset.chainAuthor, 10);
+        if (sc.chain_items?.[ci]) sc.chain_items[ci].author = ev.target.value;
+      });
+    });
+    el.querySelectorAll("[data-chain-voice]").forEach((sel) => {
+      sel.addEventListener("change", (ev) => {
+        const ci = parseInt(sel.dataset.chainVoice, 10);
+        if (sc.chain_items?.[ci]) sc.chain_items[ci].voice_id = ev.target.value;
+      });
+    });
+    el.querySelectorAll("[data-chain-sfx]").forEach((sel) => {
+      sel.addEventListener("change", (ev) => {
+        const ci = parseInt(sel.dataset.chainSfx, 10);
+        if (sc.chain_items?.[ci]) sc.chain_items[ci].sfx = ev.target.value || null;
+      });
+    });
+    el.querySelectorAll("[data-chain-twist]").forEach((cb) => {
+      cb.addEventListener("change", (ev) => {
+        const ci = parseInt(cb.dataset.chainTwist, 10);
+        if (sc.chain_items?.[ci]) {
+          sc.chain_items[ci].is_twist = Boolean(ev.target.checked);
+          renderScenesList();
+        }
+      });
+    });
+    el.querySelectorAll("[data-chain-text]").forEach((ta) => {
+      ta.addEventListener("input", (ev) => {
+        const ci = parseInt(ta.dataset.chainText, 10);
+        if (sc.chain_items?.[ci]) {
+          sc.chain_items[ci].text = ev.target.value;
+          sc.chain_items[ci].spoken_text = ev.target.value;
+        }
+      });
+    });
+    el.querySelectorAll("[data-chain-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ci = parseInt(btn.dataset.chainDel, 10);
+        sc.chain_items?.splice(ci, 1);
+        renderScenesList();
+      });
+    });
+    el.querySelectorAll("[data-chain-meme-pick]").forEach((chip) => {
+      chip.addEventListener("click", (ev) => {
+        if (ev.target.closest("[data-chain-meme-pick-clear]")) return;
+        const ci = parseInt(chip.dataset.chainMemePick, 10);
+        const it = sc.chain_items?.[ci];
+        if (!it) return;
+        openMemePicker(`🎭 Chèn Meme vào bình luận #${ci + 1} (Cảnh #${idx + 1})`, it.meme_id || "", (pickedId) => {
+          applyItemMemeChange(it, pickedId || "");
+          renderScenesList();
+        });
+      });
+    });
+    el.querySelectorAll("[data-chain-meme-pick-clear]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const ci = parseInt(btn.dataset.chainMemePickClear, 10);
+        const it = sc.chain_items?.[ci];
+        if (it) {
+          applyItemMemeChange(it, "");
+          renderScenesList();
+        }
+      });
+    });
+    el.querySelectorAll("[data-drag-chain]").forEach((h) => {
+      h.addEventListener("dragstart", (ev) => {
+        ev.stopPropagation();
+        const fromCi = parseInt(h.dataset.dragChain, 10);
+        _dragPayload = { type: "chain_item", sceneIdx: idx, fromCi };
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", JSON.stringify(_dragPayload));
+        h.closest(".chain-item-row")?.classList.add("is-dragging");
+      });
+      h.addEventListener("dragend", () => clearDragState());
+    });
+    el.querySelectorAll("[data-chain-row]").forEach((row) => {
+      const ci = parseInt(row.dataset.chainRow, 10);
+      row.addEventListener("dragover", (ev) => {
+        if (!_dragPayload) return;
+        if (_dragPayload.type === "meme" || (_dragPayload.type === "chain_item" && _dragPayload.sceneIdx === idx)) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          row.classList.add("drag-over-target");
+        }
+      });
+      row.addEventListener("dragleave", () => row.classList.remove("drag-over-target"));
+      row.addEventListener("drop", (ev) => {
+        if (!_dragPayload) return;
+        if (_dragPayload.type === "meme" && _dragPayload.memeId) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const mid = _dragPayload.memeId;
+          clearDragState();
+          const it = sc.chain_items?.[ci];
+          if (it) {
+            applyItemMemeChange(it, mid);
+            renderScenesList();
+            if ($("#scrape-status")) $("#scrape-status").textContent = `🎭 Đã thả Meme vào dòng bình luận #${ci + 1}!`;
+          }
+        } else if (_dragPayload.type === "chain_item" && _dragPayload.sceneIdx === idx) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const fromCi = _dragPayload.fromCi;
+          clearDragState();
+          if (fromCi !== ci && sc.chain_items?.[fromCi]) {
+            const [moved] = sc.chain_items.splice(fromCi, 1);
+            sc.chain_items.splice(ci, 0, moved);
+            renderScenesList();
+          }
+        }
+      });
+    });
+
+    // ---- NESTED REPLY MEME + SFX + DRAG-DROP HANDLERS ----
+    el.querySelectorAll("[data-nr-sfx]").forEach((sel) => {
+      sel.addEventListener("change", (ev) => {
+        const rIdx = parseInt(sel.dataset.nrSfx, 10);
+        if (sc.nested_replies?.[rIdx]) sc.nested_replies[rIdx].sfx = ev.target.value || null;
+      });
+    });
+    el.querySelectorAll("[data-nr-meme-pick]").forEach((chip) => {
+      chip.addEventListener("click", (ev) => {
+        if (ev.target.closest("[data-nr-meme-pick-clear]")) return;
+        const rIdx = parseInt(chip.dataset.nrMemePick, 10);
+        const nr = sc.nested_replies?.[rIdx];
+        if (!nr) return;
+        openMemePicker(`🎭 Chèn Meme cho phản hồi @${nr.author || "user"}`, nr.meme_id || "", (pickedId) => {
+          applyItemMemeChange(nr, pickedId || "");
+          if (pickedId) nr.enabled = true;
+          renderScenesList();
+        });
+      });
+    });
+    el.querySelectorAll("[data-nr-meme-pick-clear]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const rIdx = parseInt(btn.dataset.nrMemePickClear, 10);
+        const nr = sc.nested_replies?.[rIdx];
+        if (nr) {
+          applyItemMemeChange(nr, "");
+          renderScenesList();
+        }
+      });
+    });
+    el.querySelectorAll("[data-nr-idx]").forEach((row) => {
+      const rIdx = parseInt(row.dataset.nrIdx, 10);
+      row.addEventListener("dragover", (ev) => {
+        if (_dragPayload?.type !== "meme") return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        row.classList.add("drag-over-target");
+      });
+      row.addEventListener("dragleave", () => row.classList.remove("drag-over-target"));
+      row.addEventListener("drop", (ev) => {
+        if (_dragPayload?.type !== "meme" || !_dragPayload.memeId) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        const mid = _dragPayload.memeId;
+        clearDragState();
+        const nr = sc.nested_replies?.[rIdx];
+        if (nr) {
+          applyItemMemeChange(nr, mid);
+          nr.enabled = true;
+          renderScenesList();
+          if ($("#scrape-status")) $("#scrape-status").textContent = `🎭 Đã thả Meme vào phản hồi @${nr.author || "user"}!`;
+        }
+      });
+    });
+
+    // Drop a Meme anywhere on the Scene card (or side preview) to attach it to the scene!
+    el.addEventListener("dragover", (ev) => {
+      if (_dragPayload?.type !== "meme") return;
+      ev.preventDefault();
+      el.classList.add("drag-over-target");
+    });
+    el.addEventListener("dragleave", (ev) => {
+      if (!el.contains(ev.relatedTarget)) el.classList.remove("drag-over-target");
+    });
+    el.addEventListener("drop", (ev) => {
+      if (_dragPayload?.type !== "meme" || !_dragPayload.memeId) return;
+      ev.preventDefault();
+      const mid = _dragPayload.memeId;
+      clearDragState();
+      const spEl = el.querySelector('[data-role="side-preview"]');
+      applySceneMemeChange(sc, mid, el, spEl, idx);
+      if ($("#scrape-status")) $("#scrape-status").textContent = `🎭 Đã thả Meme vào cảnh #${idx + 1}!`;
+    });
 
     el.querySelector('[data-act="add-nested-reply"]')?.addEventListener("click", () => {
       if (!Array.isArray(sc.nested_replies)) sc.nested_replies = [];
@@ -2101,6 +3031,7 @@ function renderScenesList() {
     });
 
     list.appendChild(el);
+    list.appendChild(makeSceneDropGap(idx + 1, scenes.length));
   });
 }
 
@@ -2337,6 +3268,35 @@ $("#btn-apply-euphemisms")?.addEventListener("click", async () => {
   }
 });
 
+$("#btn-add-chat-scene")?.addEventListener("click", () => {
+  if (!state.script) return;
+  state.script.scenes.push({
+    id: "scene_chat_" + Date.now(),
+    kind: "chat_reveal",
+    author: "Tin nhắn drama",
+    timestamp: "Vừa xong",
+    display_text: "Đoạn chat gây sốc",
+    spoken_text: "",
+    voice_id: "nam_tram",
+    chat_messages: [
+      { sender: "left", name: "Nam", text: "Anh có chuyện này muốn nói...", spoken_text: "Anh có chuyện này muốn nói", voice_id: "nam_tram", is_twist: false, sfx: state.autoSfx ? "pop" : null, audio_fx: "none", meme_id: null },
+      { sender: "right", name: "Nữ", text: "Chuyện gì thế anh?", spoken_text: "Chuyện gì thế anh?", voice_id: "nu_tre", is_twist: false, sfx: state.autoSfx ? "pop" : null, audio_fx: "none", meme_id: null },
+      { sender: "left", name: "Nam", text: "Thật ra anh chỉ muốn mượn 500k tới cuối tháng!", spoken_text: "Thật ra anh chỉ muốn mượn năm trăm nghìn tới cuối tháng!", voice_id: "nam_tram", is_twist: true, sfx: state.autoSfx ? "vine_boom" : null, audio_fx: "none", meme_id: null },
+    ],
+    sfx: null,
+    pause_after_sec: 0.16,
+  });
+  renderScenesList();
+  if ($("#scrape-status")) $("#scrape-status").textContent = "💬 Đã thêm cảnh Đoạn Chat — bro có thể kéo thả Meme vào từng tin nhắn bên trong!";
+});
+
+$("#btn-add-meme-scene")?.addEventListener("click", () => {
+  if (!state.script) return;
+  openMemePicker("🎭 Chọn Meme để thêm thành cảnh cắt riêng (kéo thả tùy ý)", "", (pickedId) => {
+    if (pickedId) insertStandaloneMemeScene(pickedId, state.script.scenes.length);
+  });
+});
+
 $("#btn-add-scene")?.addEventListener("click", () => {
   if (!state.script) return;
   state.script.scenes.push({
@@ -2561,6 +3521,7 @@ function populateAssetsUI() {
     selBgm.value = prev;
   }
   renderStudioBgStrip();
+  renderStudioMemeDock();
 
   const memeCountEl = $("#local-meme-count");
   if (memeCountEl) memeCountEl.textContent = (state.assets.memes || []).length;
@@ -2575,7 +3536,7 @@ function populateAssetsUI() {
         <strong style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${escapeHtml(m.name)}</strong>
         <button class="btn danger xs" data-mact="del" title="Xóa meme này">✕</button>
       </div>
-      <video src="${escapeHtml(mUrl)}" muted loop playsinline preload="metadata" style="max-height:150px;" onmouseenter="this.play().catch(()=>{})" onmouseleave="this.pause()"></video>
+      <video src="${escapeHtml(mUrl)}" muted loop playsinline preload="metadata" style="max-height:150px;object-fit:contain;" onmouseenter="this.play().catch(()=>{})" onmouseleave="this.pause()"></video>
       <div class="muted-xs">🏷️ ${escapeHtml((m.intent_tags || []).join(", "))} · ⏱️ ${m.duration_sec || 1.6}s</div>
     `;
     card.querySelector('[data-mact="del"]').addEventListener("click", async () => {

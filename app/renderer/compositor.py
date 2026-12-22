@@ -366,6 +366,49 @@ def _render_card_segment(
     )
 
 
+def _compute_cutaway_meme_timing(
+    meme: MemeAsset,
+    meme_path: Path,
+    play_mode: str = "full",
+    custom_max_sec: Optional[float] = None,
+    override_sfx: Optional[str] = None,
+) -> tuple[float, bool, Optional[Path]]:
+    """Compute un-truncated cutaway meme duration + audio source cleanly across all scene types."""
+    raw_mdur = _probe_duration(meme_path, fallback=meme.duration_sec or 1.8)
+    has_embed_audio = _has_audio_stream(meme_path)
+    eff_sfx_name = override_sfx if override_sfx is not None else meme.default_sfx
+    msfx = _resolve_sfx(eff_sfx_name) if (not has_embed_audio and eff_sfx_name) else None
+
+    if custom_max_sec is not None and float(custom_max_sec) > 0.3:
+        dur = _snap_fps(min(8.0, max(0.5, float(custom_max_sec))))
+        return dur, has_embed_audio, msfx
+
+    if play_mode == "snappy":
+        if has_embed_audio:
+            dur = _snap_fps(min(2.8, raw_mdur))
+        elif msfx:
+            sfx_d = _probe_duration(msfx, fallback=1.2)
+            dur = _snap_fps(min(2.2, max(1.2, min(sfx_d + 0.45, raw_mdur))))
+        else:
+            dur = _snap_fps(min(1.9, max(1.1, raw_mdur)))
+        return dur, has_embed_audio, msfx
+
+    # Default 'full' mode: play FULL natural meme clip without chopping off animation or punchline!
+    if has_embed_audio:
+        dur = _snap_fps(min(5.0, max(0.8, raw_mdur)))
+    elif msfx:
+        sfx_d = _probe_duration(msfx, fallback=1.3)
+        if raw_mdur <= 4.55:
+            # Play full natural animation; if ultra-short (<1.3s GIF), loop gently to let its SFX land
+            dur = _snap_fps(min(4.5, max(raw_mdur, min(sfx_d + 0.15, 2.3))))
+        else:
+            # Long looping GIF (>4.5s): give generous full beat without dragging on forever
+            dur = _snap_fps(min(raw_mdur, max(2.8, min(sfx_d + 0.45, 4.0))))
+    else:
+        dur = _snap_fps(min(4.2, max(1.5, raw_mdur)))
+    return dur, has_embed_audio, msfx
+
+
 def _render_cutaway_meme_segment(
     bg_video: Path,
     bg_offset_sec: float,
@@ -375,19 +418,27 @@ def _render_cutaway_meme_segment(
     full_bleed: bool = False,
 ) -> float:
     meme_path = resolve_meme_path(meme)
-    dur = _snap_fps(target_dur if target_dur is not None else _probe_duration(meme_path, fallback=meme.duration_sec or 1.6))
+    raw_mdur = _probe_duration(meme_path, fallback=meme.duration_sec or 1.8)
+    dur = _snap_fps(target_dur if target_dur is not None else raw_mdur)
+    need_loop = raw_mdur > 0.1 and raw_mdur < (dur - 0.08)
+    meme_loop_args = ["-stream_loop", "-1"] if need_loop else []
+
     if full_bleed:
-        # Full-screen Secret Diary impact cutaway: vibrant 1080x1920 zoom-fill reaction meme!
+        # Zero-crop cinematic full-frame: blurred meme backdrop edge-to-edge + 100% UNCROPPED meme centered!
         fc = (
-            "[1:v]fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,"
-            "eq=contrast=1.06:saturation=1.08,format=yuv420p[outv]"
+            "[1:v]fps=30,split=2[m1][m2];"
+            "[m1]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,"
+            "gblur=sigma=24,eq=brightness=-0.20[mbg];"
+            "[m2]scale=1060:1660:force_original_aspect_ratio=decrease,setsar=1,"
+            "eq=contrast=1.05:saturation=1.06[mfg];"
+            "[mbg][mfg]overlay=(W-w)/2:(H-h)/2,format=yuv420p[outv]"
         )
     else:
-        sw = max(720, meme.scale_width or 760)
+        # Zero-crop clean card-style cutaway: soft blurred background + 100% UNCROPPED meme centered!
         fc = (
-            f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,gblur=sigma=8,eq=brightness=-0.20[bg];"
-            f"[1:v]fps=30,scale={sw}:-1:force_original_aspect_ratio=decrease[mv];"
-            f"[bg][mv]overlay=(W-w)/2:(H-h)/2:eof_action=repeat,format=yuv420p[outv]"
+            "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,gblur=sigma=10,eq=brightness=-0.22[bg];"
+            "[1:v]fps=30,scale=980:1440:force_original_aspect_ratio=decrease,setsar=1[mv];"
+            "[bg][mv]overlay=(W-w)/2:(H-h)/2:eof_action=repeat,format=yuv420p[outv]"
         )
     _run_ffmpeg_video(
         lambda cpu: [
@@ -399,6 +450,7 @@ def _render_cutaway_meme_segment(
             f"{bg_offset_sec:.3f}",
             "-i",
             str(bg_video),
+            *meme_loop_args,
             "-i",
             str(meme_path),
             "-filter_complex",
@@ -974,6 +1026,8 @@ async def render_project_async(
                 )
             )
             scene_visuals[scene.id] = {"png_orig": png_orig, "png_trans": png_trans}
+        elif scene.kind == "meme_cutaway":
+            scene_visuals[scene.id] = {}
         elif scene.kind == "photo_slide":
             src = scene.images[0] if scene.images else ""
             if src.startswith(("http://", "https://")):
@@ -1034,7 +1088,7 @@ async def render_project_async(
                     voice = citem.voice_id or ("nam_hai" if ci % 2 == 0 else "nu_tre")
                     out_wav = tts_dir / f"scene_{idx:03d}_chain_{ci:02d}.wav"
                     tts_jobs_specs.append(("chat", (scene.id, ci), out_wav, spoken, voice))
-        elif scene.kind == "photo_slide":
+        elif scene.kind in ("photo_slide", "meme_cutaway"):
             continue
         else:
             use_mask_here = eff_hide_post_mentions if scene.kind == "threads_post" else eff_hide_mentions
@@ -1078,29 +1132,108 @@ async def render_project_async(
             if whoosh_sfx:
                 audio_events.append(AudioEvent(path=whoosh_sfx, start_sec=0.0, volume=0.45))
 
+    play_mode = getattr(script, "meme_play_mode", "full") or "full"
+
+    def _queue_cutaway_meme(
+        m_obj: MemeAsset,
+        *,
+        custom_max_sec: Optional[float] = None,
+        override_sfx: Optional[str] = None,
+        full_bleed_flag: bool = False,
+        tag: str = "meme",
+    ) -> bool:
+        nonlocal timeline_t, bg_cursor, seg_idx
+        m_path = resolve_meme_path(m_obj)
+        if not m_path.exists():
+            return False
+        m_dur, has_embed_audio, msfx = _compute_cutaway_meme_timing(
+            m_obj, m_path, play_mode=play_mode, custom_max_sec=custom_max_sec, override_sfx=override_sfx
+        )
+        seg_m = segs_dir / f"seg_{seg_idx:03d}_{tag}.mp4"
+        _bc_m, _mo, _sp_m, _md_m, _fb_m = _bg_off(), m_obj, seg_m, m_dur, full_bleed_flag
+        seg_tasks.append((
+            seg_idx,
+            seg_m,
+            lambda bc=_bc_m, m=_mo, sp=_sp_m, td=_md_m, fb=_fb_m: _render_cutaway_meme_segment(
+                bg_video, bc, m, sp, target_dur=td, full_bleed=fb
+            ),
+        ))
+        if has_embed_audio:
+            audio_events.append(
+                AudioEvent(
+                    path=m_path,
+                    start_sec=timeline_t,
+                    volume=0.88,
+                    is_speech=True,
+                    max_dur_sec=max(0.25, m_dur - 0.04),
+                    fade_out_sec=0.07,
+                )
+            )
+        elif msfx:
+            audio_events.append(
+                AudioEvent(
+                    path=msfx,
+                    start_sec=timeline_t,
+                    volume=0.76,
+                    max_dur_sec=max(0.25, m_dur - 0.05),
+                    fade_out_sec=0.12,
+                )
+            )
+        timeline_t += m_dur
+        bg_cursor += m_dur
+        seg_idx += 1
+        return True
+
     for idx, scene in enumerate(script.scenes):
         vis = scene_visuals.get(scene.id, {})
-        meme = get_meme_by_id(scene.meme_id) if preset.allow_memes else None
+        # Honor explicitly chosen meme_id in any mood (auto-suggestion still obeys preset.allow_memes)
+        meme = get_meme_by_id(scene.meme_id) if scene.meme_id else None
 
-        if scene.kind == "photo_slide":
+        if scene.kind == "meme_cutaway":
+            if meme:
+                _queue_cutaway_meme(
+                    meme,
+                    custom_max_sec=scene.meme_max_sec,
+                    override_sfx=scene.sfx if scene.sfx else None,
+                    full_bleed_flag=(script.mood == "threads_stack_meme"),
+                    tag="cutaway",
+                )
+            continue
+
+        elif scene.kind == "photo_slide":
             dur = _snap_fps(1.4)
             seg_path = segs_dir / f"seg_{seg_idx:03d}.mp4"
             _bc, _ph, _sp = _bg_off(), vis["photo"], seg_path
             seg_tasks.append((seg_idx, seg_path, lambda bc=_bc, ph=_ph, sp=_sp: _render_photo_slide_segment(bg_video, bc, ph, 1.4, sp)))
             sfx_path = _resolve_sfx(scene.sfx)
             if sfx_path:
-                audio_events.append(AudioEvent(path=sfx_path, start_sec=timeline_t, volume=0.75))
+                audio_events.append(AudioEvent(path=sfx_path, start_sec=timeline_t, volume=0.75, max_dur_sec=1.3))
             timeline_t += dur
             bg_cursor += dur
             seg_idx += 1
 
         elif scene.kind == "chat_reveal":
+            use_fb_chat = script.mood == "threads_stack_meme"
             for mi, msg in enumerate(scene.chat_messages):
                 tts = chat_tts_results.get((scene.id, mi))
-                pause = 0.25 if msg.is_twist else 0.12
-                dur = _snap_fps((tts.duration_sec if tts else 1.2) + pause)
+                msg_meme = get_meme_by_id(msg.meme_id) if getattr(msg, "meme_id", None) else None
+                msg_cutaway = msg_meme if (msg_meme and msg_meme.type == "cutaway") else None
+                msg_cutaway_has_audio = bool(
+                    msg_cutaway and (_has_audio_stream(resolve_meme_path(msg_cutaway)) or msg_cutaway.default_sfx)
+                )
+                sfx_name = msg.sfx or (scene.sfx if (msg.is_twist and mi == len(scene.chat_messages) - 1) else None)
+                sfx_path = _resolve_sfx(sfx_name)
+                is_trans = _is_transition_sfx(sfx_name)
+                base_dur = tts.duration_sec if tts else 1.2
+                punch_dur = 0.0
+                if sfx_path and not is_trans and not msg_cutaway_has_audio:
+                    punch_dur = min(_probe_duration(sfx_path, fallback=0.95), 1.35)
+                pause = 0.25 if msg.is_twist else 0.14
+                dur = _snap_fps(max(base_dur + pause, (base_dur + punch_dur + 0.08) if punch_dur > 0 else 0.0))
                 seg_path = segs_dir / f"seg_{seg_idx:03d}.mp4"
-                gs_meme = meme if (msg.is_twist and meme and meme.type == "greenscreen") else None
+                gs_meme = msg_meme if (msg_meme and msg_meme.type == "greenscreen") else (
+                    meme if (msg.is_twist and meme and meme.type == "greenscreen") else None
+                )
                 _bc, _png, _dur, _sp = _bg_off(), vis["step_pngs"][mi], dur, seg_path
                 _anim = "pop" if mi == 0 else "fade"
                 _zp, _gs = msg.is_twist, gs_meme
@@ -1123,13 +1256,39 @@ async def render_project_async(
                     ),
                 ))
 
-                sfx_name = msg.sfx or (scene.sfx if msg.is_twist else None)
-                sfx_path = _resolve_sfx(sfx_name)
                 if sfx_path:
-                    audio_events.append(AudioEvent(path=sfx_path, start_sec=timeline_t, volume=0.78))
+                    if is_trans:
+                        audio_events.append(
+                            AudioEvent(
+                                path=sfx_path,
+                                start_sec=timeline_t,
+                                volume=0.50,
+                                max_dur_sec=min(0.75, max(0.20, dur - 0.06)),
+                            )
+                        )
+                    elif not msg_cutaway_has_audio:
+                        sfx_st = timeline_t + (max(0.0, tts.duration_sec - 0.03) if tts else 0.08)
+                        avail = max(0.25, (timeline_t + dur) - sfx_st - 0.05)
+                        audio_events.append(
+                            AudioEvent(
+                                path=sfx_path,
+                                start_sec=sfx_st,
+                                volume=0.72,
+                                max_dur_sec=min(1.35, avail),
+                                fade_out_sec=0.10,
+                            )
+                        )
 
                 if tts:
-                    audio_events.append(AudioEvent(path=tts.audio_path, start_sec=timeline_t + 0.03, volume=1.0, is_speech=True, audio_fx=getattr(msg, "audio_fx", "none")))
+                    audio_events.append(
+                        AudioEvent(
+                            path=tts.audio_path,
+                            start_sec=timeline_t + 0.03,
+                            volume=1.0,
+                            is_speech=True,
+                            audio_fx=getattr(msg, "audio_fx", "none"),
+                        )
+                    )
                     subtitle_chunks.append(
                         TimedWordChunk(words=tts.words, offset_sec=timeline_t + 0.03, margin_v=220 if gs_meme else 360)
                     )
@@ -1138,17 +1297,38 @@ async def render_project_async(
                 bg_cursor += dur
                 seg_idx += 1
 
+                # Inline mid-chat cutaway meme right after this specific chat bubble!
+                if msg_cutaway:
+                    _queue_cutaway_meme(
+                        msg_cutaway,
+                        custom_max_sec=getattr(msg, "meme_max_sec", None),
+                        full_bleed_flag=use_fb_chat,
+                        tag="chatmeme",
+                    )
+
         elif scene.kind in ("comment_chain", "threads_stack") and scene.chain_items:
             twist_photos = vis.get("twist_photos") or {}
             use_full_bleed = script.mood == "threads_stack_meme"
             for ci, citem in enumerate(scene.chain_items):
                 tts = chat_tts_results.get((scene.id, ci))
-                pause = (0.34 if citem.is_twist else 0.22) + (0.25 if getattr(citem, "audio_fx", "none") == "dramatic_echo" else 0.0)
-                dur = _snap_fps((tts.duration_sec if tts else (2.2 if citem.images else 1.4)) + pause)
+                item_meme = get_meme_by_id(citem.meme_id) if citem.meme_id else None
+                item_cutaway_has_audio = bool(
+                    item_meme and item_meme.type == "cutaway"
+                    and (_has_audio_stream(resolve_meme_path(item_meme)) or item_meme.default_sfx)
+                )
+                is_last_item = ci == len(scene.chain_items) - 1
+                sfx_name = citem.sfx if citem.sfx is not None else (scene.sfx if (is_last_item and scene.sfx) else None)
+                sfx_path = _resolve_sfx(sfx_name)
+                is_trans = _is_transition_sfx(sfx_name)
+                base_dur = tts.duration_sec if tts else (2.2 if citem.images else 1.4)
+                punch_dur = 0.0
+                if sfx_path and not is_trans and not item_cutaway_has_audio:
+                    punch_dur = min(_probe_duration(sfx_path, fallback=0.95), 1.35)
+                pause = (0.30 if citem.is_twist else 0.20) + (0.25 if getattr(citem, "audio_fx", "none") == "dramatic_echo" else 0.0)
+                dur = _snap_fps(max(base_dur + pause, (base_dur + punch_dur + 0.08) if punch_dur > 0 else 0.0))
                 seg_path = segs_dir / f"seg_{seg_idx:03d}.mp4"
-                item_meme = get_meme_by_id(citem.meme_id) if (preset.allow_memes and citem.meme_id) else None
                 gs_meme = item_meme if (item_meme and item_meme.type == "greenscreen") else (
-                    meme if (ci == len(scene.chain_items) - 1 and meme and meme.type == "greenscreen") else None
+                    meme if (is_last_item and meme and meme.type == "greenscreen") else None
                 )
                 do_flash = bool(citem.is_twist and scene.kind == "comment_chain" and (scene.plot_twist_flash or citem.sfx in ("vine_boom", "explosion")))
                 _bc, _png, _dur, _sp = _bg_off(), vis["step_pngs"][ci], dur, seg_path
@@ -1175,11 +1355,8 @@ async def render_project_async(
                     ),
                 ))
 
-                is_last_item = ci == len(scene.chain_items) - 1
-                sfx_name = citem.sfx if citem.sfx is not None else (scene.sfx if (is_last_item and scene.sfx) else None)
-                sfx_path = _resolve_sfx(sfx_name)
                 if sfx_path:
-                    if _is_transition_sfx(sfx_name):
+                    if is_trans:
                         audio_events.append(
                             AudioEvent(
                                 path=sfx_path,
@@ -1188,9 +1365,9 @@ async def render_project_async(
                                 max_dur_sec=min(0.85, max(0.20, dur - 0.06)),
                             )
                         )
-                    else:
+                    elif not item_cutaway_has_audio:
                         # Place reaction SFX right on the punchline (end of speech) & strictly cap before next item!
-                        sfx_st = timeline_t + (max(0.0, tts.duration_sec - 0.05) if tts else 0.0)
+                        sfx_st = timeline_t + (max(0.0, tts.duration_sec - 0.04) if tts else 0.0)
                         avail = max(0.25, (timeline_t + dur) - sfx_st - 0.05)
                         audio_events.append(
                             AudioEvent(
@@ -1224,36 +1401,18 @@ async def render_project_async(
                     if script.auto_sfx:
                         ding_sfx = _resolve_sfx("vine_boom") or _resolve_sfx("ding")
                         if ding_sfx:
-                            audio_events.append(AudioEvent(path=ding_sfx, start_sec=timeline_t, volume=0.75))
+                            audio_events.append(AudioEvent(path=ding_sfx, start_sec=timeline_t, volume=0.75, max_dur_sec=1.5))
                     timeline_t += zoom_dur
                     bg_cursor += zoom_dur
                     seg_idx += 1
 
                 if item_meme and item_meme.type == "cutaway":
-                    m_path = resolve_meme_path(item_meme)
-                    if m_path.exists():
-                        seg_cm = segs_dir / f"seg_{seg_idx:03d}_cmeme.mp4"
-                        raw_mdur = _probe_duration(m_path, fallback=item_meme.duration_sec or 1.5)
-                        m_dur = _snap_fps(min(2.2, raw_mdur) if not _has_audio_stream(m_path) else min(3.5, raw_mdur))
-                        _bcm, _mo, _spm, _md, _fb = _bg_off(), item_meme, seg_cm, m_dur, use_full_bleed
-                        seg_tasks.append((
-                            seg_idx,
-                            seg_cm,
-                            lambda bc=_bcm, m=_mo, sp=_spm, td=_md, fb=_fb: _render_cutaway_meme_segment(bg_video, bc, m, sp, target_dur=td, full_bleed=fb),
-                        ))
-                        if _has_audio_stream(m_path):
-                            audio_events.append(
-                                AudioEvent(
-                                    path=m_path,
-                                    start_sec=timeline_t,
-                                    volume=0.90,
-                                    max_dur_sec=max(0.25, m_dur - 0.04),
-                                    fade_out_sec=0.06,
-                                )
-                            )
-                        timeline_t += m_dur
-                        bg_cursor += m_dur
-                        seg_idx += 1
+                    _queue_cutaway_meme(
+                        item_meme,
+                        custom_max_sec=getattr(citem, "meme_max_sec", None),
+                        full_bleed_flag=use_full_bleed,
+                        tag="cmeme",
+                    )
 
         elif scene.kind == "x_translate" and scene.x_data:
             # Stage A: Original Chinese tweet + "Translate post" tap highlight
@@ -1469,54 +1628,19 @@ async def render_project_async(
                 bg_cursor += clip_dur
                 seg_idx += 1
 
-        # Insert cutaway meme segment immediately after the scene if applicable
+        # Insert cutaway meme segment immediately after the scene if applicable (avoid duplicating if last chat/chain item already played the same meme)
         if meme and meme.type == "cutaway":
-            meme_path = resolve_meme_path(meme)
-            if meme_path.exists():
-                seg_meme = segs_dir / f"seg_{seg_idx:03d}_meme.mp4"
-                raw_mdur = _probe_duration(meme_path, fallback=meme.duration_sec or 1.6)
-                has_embed_audio = _has_audio_stream(meme_path)
-                msfx = _resolve_sfx(meme.default_sfx) if (not has_embed_audio and meme.default_sfx) else None
-                if has_embed_audio:
-                    meme_dur = _snap_fps(min(2.6, raw_mdur))
-                elif msfx:
-                    sfx_d = _probe_duration(msfx, fallback=1.2)
-                    # Tighten video-only cutaway length to match its signature SFX -> crisp comedic rhythm, zero dead air!
-                    meme_dur = _snap_fps(min(2.15, max(1.15, min(sfx_d + 0.45, raw_mdur))))
-                else:
-                    meme_dur = _snap_fps(min(1.8, raw_mdur))
-                _bc_m, _m_obj, _sp_m, _md_m, _fb_m = _bg_off(), meme, seg_meme, meme_dur, (script.mood == "threads_stack_meme")
-                seg_tasks.append((
-                    seg_idx,
-                    seg_meme,
-                    lambda bc=_bc_m, m=_m_obj, sp=_sp_m, td=_md_m, fb=_fb_m: _render_cutaway_meme_segment(bg_video, bc, m, sp, target_dur=td, full_bleed=fb),
-                ))
-                if has_embed_audio:
-                    audio_events.append(
-                        AudioEvent(
-                            path=meme_path,
-                            start_sec=timeline_t,
-                            volume=0.88,
-                            is_speech=True,
-                            max_dur_sec=max(0.25, meme_dur - 0.04),
-                            fade_out_sec=0.07,
-                        )
-                    )
-                elif msfx:
-                    # Cutaway meme explicitly attached -> always play its signature SFX on the cut (capped strictly inside meme_dur!)
-                    # When a meme is cleared/removed, meme is None so zero phantom SFX ever plays.
-                    audio_events.append(
-                        AudioEvent(
-                            path=msfx,
-                            start_sec=timeline_t,
-                            volume=0.76,
-                            max_dur_sec=max(0.25, meme_dur - 0.05),
-                            fade_out_sec=0.12,
-                        )
-                    )
-                timeline_t += meme_dur
-                bg_cursor += meme_dur
-                seg_idx += 1
+            already_played_at_end = (
+                (scene.kind == "chat_reveal" and bool(scene.chat_messages) and scene.chat_messages[-1].meme_id == meme.id)
+                or (scene.kind in ("comment_chain", "threads_stack") and bool(scene.chain_items) and scene.chain_items[-1].meme_id == meme.id)
+            )
+            if not already_played_at_end:
+                _queue_cutaway_meme(
+                    meme,
+                    custom_max_sec=scene.meme_max_sec,
+                    full_bleed_flag=(script.mood == "threads_stack_meme"),
+                    tag="meme",
+                )
 
     # Optional outro
     if script.outro_type == "tv_static":
