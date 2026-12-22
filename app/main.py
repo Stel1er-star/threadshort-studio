@@ -272,8 +272,10 @@ class AutoThreadsRequest(BaseModel):
 
 
 class CrawlStartRequest(BaseModel):
-    niche_id: str = "ragebait_trend_vn"
+    niche_id: str = "custom_search_vn"
     custom_queries: list[str] = []
+    platform: Optional[str] = None
+    allow_shopping: Optional[bool] = None
     min_likes: Optional[int] = None
     min_replies: Optional[int] = None
     moderation_mode: str = "euphemism"
@@ -511,6 +513,8 @@ async def _run_crawl_job(job_id: str, req: CrawlStartRequest) -> None:
                 max_per_query=req.max_per_query,
                 auto_fetch_comments_top_n=req.auto_fetch_comments_top_n,
                 progress_cb=on_progress,
+                platform=req.platform,
+                allow_shopping=req.allow_shopping,
             ),
         )
         job["status"] = "completed"
@@ -599,7 +603,13 @@ async def _build_script_for_post(
     auto_sfx: Optional[bool] = None,
 ) -> ProjectScript:
     loop = asyncio.get_running_loop()
-    is_spicy_niche = post.get("niche_id") in (
+    is_shopping_post = post.get("niche_id") in (
+        "custom_search_vn",
+        "seasonal_noel_vn",
+        "seasonal_tet_vn",
+        "shopping_review_vn",
+    )
+    is_spicy_niche = is_shopping_post or post.get("niche_id") in (
         "topic_confession_vn",
         "spicy_vn",
         "ragebait_trend_vn",
@@ -686,7 +696,13 @@ async def _build_script_for_post(
                 continue
             if eff_mod_mode in ("euphemism", "raw"):
                 # For ragebait/spicy/euphemism/raw posts, keep ALL non-ad comments except real spam/scam/violence
-                mod_c = moderate_text(raw_c, mode=eff_mod_mode, is_comment=True, has_images=bool(c_imgs or c_vids))
+                mod_c = moderate_text(
+                    raw_c,
+                    mode=eff_mod_mode,
+                    is_comment=True,
+                    has_images=bool(c_imgs or c_vids),
+                    allow_shopping=is_shopping_post,
+                )
                 hard_blocked = any(
                     f in mod_c.get("flags", [])
                     for f in ("gambling_scam", "violence_selfharm", "illegal_finance", "spam_promo", "external_link", "phone_pii")

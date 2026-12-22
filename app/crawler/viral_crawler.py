@@ -17,6 +17,7 @@ from app.moderation.content_guard import (
     compute_viral_score,
     filter_and_moderate_comments,
     is_dry_or_promo_post,
+    is_shopping_query,
     is_vietnamese_text,
     moderate_text,
 )
@@ -36,6 +37,72 @@ from app.scrapers.youtube_scraper import hunt_youtube_comment_chains, scrape_you
 
 
 CRAWL_NICHES: dict[str, dict[str, Any]] = {
+    "custom_search_vn": {
+        "id": "custom_search_vn",
+        "name": "🔎 Tìm Kiếm Tự Do (Mọi Chủ Đề / Sản Phẩm / Dịp Lễ)",
+        "platform": "threads",
+        "queries": ["đồ giáng sinh", "quà noel"],
+        "min_likes": 10,
+        "min_replies": 3,
+        "vietnamese_only": True,
+        "mood": "threads_funny",
+        "default_moderation_mode": "euphemism",
+        "allow_shopping": True,
+    },
+    "seasonal_noel_vn": {
+        "id": "seasonal_noel_vn",
+        "name": "🎄 Đồ Giáng Sinh / Quà & Decor Noel",
+        "platform": "threads",
+        "queries": [
+            "đồ giáng sinh",
+            "quà noel",
+            "decor noel",
+            "cây thông mini",
+            "đổi quà noel",
+        ],
+        "min_likes": 15,
+        "min_replies": 4,
+        "vietnamese_only": True,
+        "mood": "threads_funny",
+        "default_moderation_mode": "euphemism",
+        "allow_shopping": True,
+    },
+    "seasonal_tet_vn": {
+        "id": "seasonal_tet_vn",
+        "name": "🧧 Đồ Tết / Sắm Tết / Áo Dài / Decor Tết",
+        "platform": "threads",
+        "queries": [
+            "đồ tết",
+            "sắm tết",
+            "decor tết",
+            "áo dài tết",
+            "quà tết",
+        ],
+        "min_likes": 15,
+        "min_replies": 4,
+        "vietnamese_only": True,
+        "mood": "threads_funny",
+        "default_moderation_mode": "euphemism",
+        "allow_shopping": True,
+    },
+    "shopping_review_vn": {
+        "id": "shopping_review_vn",
+        "name": "🛍️ Review Đồ Hay Ho / Quà Tặng / Decor Phòng",
+        "platform": "threads",
+        "queries": [
+            "gợi ý quà",
+            "món đồ đáng mua",
+            "decor phòng",
+            "review đồ",
+            "đổi quà",
+        ],
+        "min_likes": 15,
+        "min_replies": 4,
+        "vietnamese_only": True,
+        "mood": "threads_funny",
+        "default_moderation_mode": "euphemism",
+        "allow_shopping": True,
+    },
     "topic_confession_vn": {
         "id": "topic_confession_vn",
         "name": "🏆 Topic Triệu View / Kể Chuyện Kinh Tởm · Bí Mật · Quê Độ",
@@ -293,6 +360,20 @@ _QUERY_EXPANSIONS: dict[str, list[str]] = {
     "for you": ["home"],
     "bảng tin": ["home"],
     "trang chủ": ["home"],
+    # Seasonal & Shopping expansions (always keep user's primary term first + high-yield VN synonyms)
+    "đồ giáng sinh": ["đồ giáng sinh", "quà noel", "decor noel"],
+    "giáng sinh": ["đồ giáng sinh", "quà noel", "decor noel"],
+    "noel": ["quà noel", "decor noel", "đồ giáng sinh"],
+    "quà noel": ["quà noel", "đổi quà noel", "đồ giáng sinh"],
+    "đồ tết": ["đồ tết", "sắm tết", "áo dài tết"],
+    "sắm tết": ["sắm tết", "đồ tết", "decor tết"],
+    "quà tết": ["quà tết", "sắm tết", "đồ tết"],
+    "decor phòng": ["decor phòng", "món đồ decor", "đèn ngủ decor"],
+    "review đồ": ["review đồ", "món đồ đáng mua", "gợi ý quà"],
+    "quà tặng": ["gợi ý quà", "đổi quà", "tặng quà"],
+    "valentine": ["quà valentine", "tặng quà valentine"],
+    "quà 8/3": ["quà 8/3", "tặng quà 8/3"],
+    "quà 20/10": ["quà 20/10", "tặng quà 20/10"],
 }
 
 
@@ -439,7 +520,18 @@ def _extract_x_cards(page, query: str) -> dict[str, Any]:
     )
 
 
+SHOPPING_NICHES = {
+    "custom_search_vn",
+    "seasonal_noel_vn",
+    "seasonal_tet_vn",
+    "shopping_review_vn",
+}
+
 SPICY_RAGEBAIT_NICHES = {
+    "custom_search_vn",
+    "seasonal_noel_vn",
+    "seasonal_tet_vn",
+    "shopping_review_vn",
     "topic_confession_vn",
     "spicy_vn",
     "ragebait_trend_vn",
@@ -463,21 +555,33 @@ def run_viral_crawl(
     max_per_query: int = 10,
     auto_fetch_comments_top_n: int = 5,
     progress_cb: Optional[Callable[[int, str], None]] = None,
+    platform: Optional[str] = None,
+    allow_shopping: Optional[bool] = None,
 ) -> dict[str, Any]:
-    """Batch crawl Threads/YouTube/Facebook/X in one session, expand queries, rank by debate/humor, and save to SQLite."""
+    """Batch crawl Threads/YouTube/Facebook/X in one session, expand queries, rank by debate/humor/shopping, and save to SQLite."""
     init_db()
-    niche = CRAWL_NICHES.get(niche_id) or CRAWL_NICHES["ragebait_trend_vn"]
-    platform = niche["platform"]
+    niche = CRAWL_NICHES.get(niche_id) or CRAWL_NICHES["custom_search_vn"]
+    eff_platform = platform if platform in ("threads", "facebook", "youtube", "x") else niche["platform"]
     raw_queries = [q.strip() for q in (custom_queries or niche["queries"]) if q.strip()]
     if not raw_queries:
         raw_queries = niche["queries"]
-    queries = _expand_queries(raw_queries, platform=platform)
+    queries = _expand_queries(raw_queries, platform=eff_platform)
 
     eff_min_likes = min_likes if min_likes is not None else niche["min_likes"]
     eff_min_replies = min_replies if min_replies is not None else niche["min_replies"]
-    eff_vn_only = vietnamese_only if vietnamese_only is not None else niche["vietnamese_only"]
+    eff_vn_only = vietnamese_only if vietnamese_only is not None else (False if eff_platform == "x" else niche["vietnamese_only"])
+    eff_allow_shopping = (
+        bool(allow_shopping)
+        if allow_shopping is not None
+        else (bool(niche.get("allow_shopping")) or is_shopping_query(raw_queries))
+    )
     eff_cmt_mode = "euphemism" if (niche_id in SPICY_RAGEBAIT_NICHES and moderation_mode == "strict") else moderation_mode
-    default_mood = niche["mood"]
+    default_mood = (
+        "x_cn_translate"
+        if eff_platform == "x"
+        else ("comment_chain_twist" if eff_platform in ("youtube", "facebook") else niche["mood"])
+    )
+    platform = eff_platform
 
     run_id = f"crawl_{uuid.uuid4().hex[:10]}"
     started_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -497,10 +601,22 @@ def run_viral_crawl(
                 if item["likes_count"] < eff_min_likes or item["replies_count"] < eff_min_replies:
                     continue
                 found_count += 1
-                mod = moderate_text(item["post_text"], mode=eff_cmt_mode, vietnamese_only=eff_vn_only)
-                mod_cmts = filter_and_moderate_comments(item.get("comments") or [], mode=eff_cmt_mode, vietnamese_only=eff_vn_only)
+                mod = moderate_text(item["post_text"], mode=eff_cmt_mode, vietnamese_only=eff_vn_only, allow_shopping=eff_allow_shopping)
+                mod_cmts = filter_and_moderate_comments(
+                    item.get("comments") or [],
+                    mode=eff_cmt_mode,
+                    vietnamese_only=eff_vn_only,
+                    allow_shopping=eff_allow_shopping,
+                )
                 clean_cnt = sum(1 for c in mod_cmts if c["moderation_status"] in ("approved", "needs_review"))
-                v_score = compute_viral_score(item["likes_count"], item["replies_count"], item["post_text"], clean_comments=clean_cnt)
+                v_score = compute_viral_score(
+                    item["likes_count"],
+                    item["replies_count"],
+                    item["post_text"],
+                    clean_comments=clean_cnt,
+                    niche_id=niche_id,
+                    allow_shopping=eff_allow_shopping,
+                )
                 post_id, is_new = upsert_crawled_post(
                     {
                         "url": item["url"],
@@ -560,8 +676,14 @@ def run_viral_crawl(
                 continue
             for item in res.get("posts") or []:
                 found_count += 1
-                mod = moderate_text(item["post_text"], mode=moderation_mode, vietnamese_only=eff_vn_only)
-                v_score = compute_viral_score(item["likes_count"], item["replies_count"], item["post_text"])
+                mod = moderate_text(item["post_text"], mode=moderation_mode, vietnamese_only=eff_vn_only, allow_shopping=eff_allow_shopping)
+                v_score = compute_viral_score(
+                    item["likes_count"],
+                    item["replies_count"],
+                    item["post_text"],
+                    niche_id=niche_id,
+                    allow_shopping=eff_allow_shopping,
+                )
                 post_id, is_new = upsert_crawled_post(
                     {
                         "url": item["url"],
@@ -706,11 +828,17 @@ def run_viral_crawl(
                     replies_num = _parse_metric_count(replies_raw)
                     if likes_num < eff_min_likes or replies_num < eff_min_replies:
                         continue
-                    # Drop obvious sales/job-ad/dry-math posts unless they sparked a massive comment war
-                    if is_dry_or_promo_post(body) and replies_num < 80:
+                    # Drop obvious sales/job-ad/dry-math posts unless they sparked a massive comment war (or shopping mode is on)
+                    if is_dry_or_promo_post(body, allow_shopping=eff_allow_shopping) and replies_num < 80:
                         continue
 
-                    v_score = compute_viral_score(likes_num, replies_num, body, niche_id=niche_id)
+                    v_score = compute_viral_score(
+                        likes_num,
+                        replies_num,
+                        body,
+                        niche_id=niche_id,
+                        allow_shopping=eff_allow_shopping,
+                    )
                     scored_candidates.append(
                         (
                             v_score,
@@ -741,7 +869,13 @@ def run_viral_crawl(
                     found_count += 1
                     body = cand["body"]
                     imgs = cand["imgs"]
-                    mod = moderate_text(body, mode=eff_cmt_mode, vietnamese_only=eff_vn_only)
+                    mod = moderate_text(
+                        body,
+                        mode=eff_cmt_mode,
+                        vietnamese_only=eff_vn_only,
+                        has_images=bool(imgs),
+                        allow_shopping=eff_allow_shopping,
+                    )
                     mood = default_mood if default_mood != "threads_funny" else _guess_mood(body, bool(imgs))
 
                     post_id, is_new = upsert_crawled_post(
@@ -801,9 +935,17 @@ def run_viral_crawl(
                     cmts_res.get("comments", []),
                     mode=eff_cmt_mode,
                     vietnamese_only=eff_vn_only,
+                    allow_shopping=eff_allow_shopping,
                 )
                 clean_cnt = sum(1 for c in moderated_cmts if c["moderation_status"] in ("approved", "needs_review"))
-                new_vscore = compute_viral_score(lnum, rnum, pbody, clean_comments=clean_cnt)
+                new_vscore = compute_viral_score(
+                    lnum,
+                    rnum,
+                    pbody,
+                    clean_comments=clean_cnt,
+                    niche_id=niche_id,
+                    allow_shopping=eff_allow_shopping,
+                )
                 update_post_comments(pid, moderated_cmts, clean_cnt, new_vscore)
 
         page.close()
@@ -872,10 +1014,22 @@ def fetch_and_store_comments_for_post(post_id: int, moderation_mode: str = "euph
         return post
     vn_only = post["niche_id"] != "x_cn_viral"
     eff_mode = "euphemism" if (post.get("niche_id") in SPICY_RAGEBAIT_NICHES and moderation_mode == "strict") else moderation_mode
-    moderated = filter_and_moderate_comments(raw_cmts, mode=eff_mode, vietnamese_only=vn_only, post_author=post.get("author") or "")
+    eff_shopping = (post.get("niche_id") in SHOPPING_NICHES) or is_shopping_query(post.get("query_used") or "")
+    moderated = filter_and_moderate_comments(
+        raw_cmts,
+        mode=eff_mode,
+        vietnamese_only=vn_only,
+        post_author=post.get("author") or "",
+        allow_shopping=eff_shopping,
+    )
     clean_cnt = sum(1 for c in moderated if c["moderation_status"] in ("approved", "needs_review"))
     new_vscore = compute_viral_score(
-        post["likes_count"], post["replies_count"], post["post_text"], clean_comments=clean_cnt
+        post["likes_count"],
+        post["replies_count"],
+        post["post_text"],
+        clean_comments=clean_cnt,
+        niche_id=post.get("niche_id") or "",
+        allow_shopping=eff_shopping,
     )
     update_post_comments(post_id, moderated, clean_cnt, new_vscore)
     updated = get_crawled_post(post_id)

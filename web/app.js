@@ -15,6 +15,8 @@ const state = {
   watermarkStyle: "circle",
   autoMeme: true,
   autoSfx: true,
+  savedSearchTopics: [],
+  userEditedThresholds: false,
   assets: { backgrounds: [], bgm: [], sfx: [], memes: [], logos: [], outputs: [] },
   script: null,
 };
@@ -134,14 +136,40 @@ async function init() {
       $("#crawl-min-likes").value = n.min_likes;
       $("#crawl-min-replies").value = n.min_replies;
       $("#crawl-vn-only").checked = !!n.vietnamese_only;
+      if ($("#crawl-platform") && n.platform) {
+        $("#crawl-platform").value = n.platform;
+      }
+      if ($("#crawl-allow-shopping")) {
+        $("#crawl-allow-shopping").checked = !!n.allow_shopping;
+      }
       if (n.default_moderation_mode) {
         $("#crawl-mod-mode").value = n.default_moderation_mode;
       }
+      state.userEditedThresholds = false;
+      updateCrawlSearchMetaUI();
     }
   };
   selNiche.addEventListener("change", syncNicheInputs);
   syncNicheInputs();
+
+  // Load saved custom search topics from backend settings + localStorage fallback
+  let localTopics = [];
+  try {
+    localTopics = JSON.parse(localStorage.getItem("threadshort_saved_topics") || "[]");
+  } catch {}
+  const serverTopics = Array.isArray(settings.saved_search_topics) ? settings.saved_search_topics : [];
+  const mergedTopics = [];
+  const seenTopics = new Set();
+  [...serverTopics, ...localTopics].forEach((t) => {
+    const clean = String(t || "").trim();
+    if (clean && !seenTopics.has(clean.toLowerCase())) {
+      seenTopics.add(clean.toLowerCase());
+      mergedTopics.push(clean);
+    }
+  });
+  state.savedSearchTopics = mergedTopics;
   renderQuickTrendChips();
+  initUniversalSearchBar();
 
   const selMood = $("#sel-mood");
   selMood.innerHTML = presets.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
@@ -440,56 +468,278 @@ $("#btn-add-channel")?.addEventListener("click", async () => {
   $("#settings-status").textContent = `Đã lưu kênh "${name}"`;
 });
 
+const SEASONAL_SHOPPING_CHIPS = [
+  { label: "🎄 Đồ Giáng Sinh", kw: "đồ giáng sinh", niche: "seasonal_noel_vn", platform: "threads", shopping: true, minLikes: 15, minReplies: 3 },
+  { label: "🎁 Đổi quà Noel", kw: "quà noel, đổi quà noel", niche: "seasonal_noel_vn", platform: "threads", shopping: true, minLikes: 15, minReplies: 3 },
+  { label: "🌲 Cây thông / Decor Noel", kw: "cây thông mini, decor noel", niche: "seasonal_noel_vn", platform: "threads", shopping: true, minLikes: 10, minReplies: 3 },
+  { label: "🧧 Đồ Tết / Áo dài", kw: "đồ tết, áo dài tết", niche: "seasonal_tet_vn", platform: "threads", shopping: true, minLikes: 15, minReplies: 3 },
+  { label: "🏮 Sắm Tết / Decor Tết", kw: "sắm tết, decor tết", niche: "seasonal_tet_vn", platform: "threads", shopping: true, minLikes: 15, minReplies: 3 },
+  { label: "🏠 Decor phòng", kw: "decor phòng", niche: "shopping_review_vn", platform: "threads", shopping: true, minLikes: 15, minReplies: 3 },
+  { label: "📦 Review đồ hay ho", kw: "review đồ, món đồ đáng mua", niche: "shopping_review_vn", platform: "threads", shopping: true, minLikes: 15, minReplies: 3 },
+  { label: "💝 Quà Valentine / 8-3", kw: "quà valentine, quà 8/3", niche: "shopping_review_vn", platform: "threads", shopping: true, minLikes: 10, minReplies: 3 },
+];
+
 const QUICK_TRENDS = [
-  { label: "🏆 Topic Kể chuyện / Triệu view", kw: "topic kể chuyện", niche: "topic_confession_vn" },
+  { label: "🏆 Topic Kể chuyện", kw: "topic kể chuyện", niche: "topic_confession_vn" },
   { label: "🔥 Rage Bait / Tranh cãi", kw: "rage bait", niche: "ragebait_trend_vn" },
   { label: "🤣 Hài nhảm / Vô tri", kw: "hài nhảm", niche: "absurd_funny_vn" },
   { label: "💔 NYC / Hôn nhân", kw: "tình yêu / hôn nhân", niche: "drama_vn" },
-  { label: "💸 Đi làm / Lương / Ảo tưởng", kw: "đời sống / lương", niche: "ragebait_trend_vn" },
+  { label: "💸 Đi làm / Lương", kw: "đời sống / lương", niche: "ragebait_trend_vn" },
   { label: "❓ Hỏi ngu / Khịa", kw: "hỏi ngu", niche: "absurd_funny_vn" },
   { label: "⚡ Bảng tin For You", kw: "for you", niche: "threads_foryou_vn" },
 ];
 
-function renderQuickTrendChips() {
-  const wrap = $("#trend-chips");
+const _SHOPPING_KW_RE =
+  /(giáng\s*sinh|noel|christmas|xmas|cây\s*thông|đồ\s*tết|sắm\s*tết|quà\s*tết|áo\s*dài|lì\s*xì|valentine|8\/3|20\/10|20\/11|trung\s*thu|halloween|quà|đổi\s*quà|decor|trang\s*trí|đèn\s*ngủ|nến\s*thơm|gấu\s*bông|móc\s*khóa|review|đáng\s*mua|săn\s*đồ|mua\s*đồ|mỹ\s*phẩm|skincare|son|nước\s*hoa|phụ\s*kiện|túi\s*xách|giày|áo\s*len|áo\s*khoác|ốp\s*điện\s*thoại|shop|xốp|đồ\s*chơi|bánh\s*kẹo)/i;
+
+function updateCrawlSearchMetaUI() {
+  const likesVal = parseInt($("#crawl-min-likes")?.value || "10", 10);
+  const repliesVal = parseInt($("#crawl-min-replies")?.value || "3", 10);
+  const badge = $("#crawl-threshold-badge");
+  if (badge) badge.textContent = `♥ ≥ ${Number.isNaN(likesVal) ? 0 : likesVal} · 💬 ≥ ${Number.isNaN(repliesVal) ? 0 : repliesVal}`;
+  const shopCb = $("#crawl-allow-shopping");
+  const shopLbl = $("#lbl-shopping-mode");
+  if (shopCb && shopLbl) shopLbl.classList.toggle("is-on", !!shopCb.checked);
   const input = $("#crawl-queries");
-  if (!wrap || !input) return;
+  const clearBtn = $("#btn-clear-search");
+  if (input && clearBtn) clearBtn.classList.toggle("hidden", !input.value.trim());
+}
 
-  const syncChipStates = () => {
-    const cur = input.value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-    wrap.querySelectorAll(".trend-chip").forEach((c) => {
-      c.classList.toggle("active", cur.includes(c.dataset.kw.toLowerCase()));
-    });
-  };
-
-  wrap.innerHTML = "";
-  QUICK_TRENDS.forEach((item) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "trend-chip";
-    btn.dataset.kw = item.kw;
-    btn.textContent = item.label;
-    btn.title = `Tự động mở rộng từ khóa "${item.kw}" thành loạt chủ đề VN thật trên Threads`;
-    btn.addEventListener("click", () => {
-      const items = input.value.split(",").map((s) => s.trim()).filter(Boolean);
-      const existsIdx = items.findIndex((x) => x.toLowerCase() === item.kw.toLowerCase());
-      if (existsIdx >= 0) {
-        items.splice(existsIdx, 1);
-      } else {
-        items.push(item.kw);
-        const selNiche = $("#crawl-niche");
-        if (selNiche && item.niche && selNiche.querySelector(`option[value="${item.niche}"]`)) {
-          selNiche.value = item.niche;
-          selNiche.dispatchEvent(new Event("change"));
-        }
-        $("#crawl-mod-mode").value = "euphemism";
-      }
-      input.value = items.join(", ");
-      syncChipStates();
-    });
-    wrap.appendChild(btn);
+function syncAllTopicChipStates() {
+  const input = $("#crawl-queries");
+  if (!input) return;
+  const fullVal = input.value.trim().toLowerCase();
+  const curParts = fullVal.split(",").map((s) => s.trim()).filter(Boolean);
+  document.querySelectorAll("#seasonal-chips .trend-chip, #trend-chips .trend-chip, #saved-topic-chips .trend-chip").forEach((c) => {
+    const kw = (c.dataset.kw || "").trim().toLowerCase();
+    const active = kw && (fullVal === kw || curParts.includes(kw));
+    c.classList.toggle("active", !!active);
   });
-  input.addEventListener("input", syncChipStates);
+}
+
+async function persistSavedSearchTopics() {
+  try {
+    localStorage.setItem("threadshort_saved_topics", JSON.stringify(state.savedSearchTopics));
+  } catch {}
+  try {
+    await fetchJson("/api/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ saved_search_topics: state.savedSearchTopics }),
+    });
+  } catch {}
+}
+
+function renderSavedTopicChips() {
+  const row = $("#saved-topics-row");
+  const wrap = $("#saved-topic-chips");
+  const input = $("#crawl-queries");
+  if (!row || !wrap || !input) return;
+
+  if (!state.savedSearchTopics.length) {
+    row.classList.add("hidden");
+    wrap.innerHTML = "";
+    return;
+  }
+  row.classList.remove("hidden");
+  wrap.innerHTML = "";
+  state.savedSearchTopics.forEach((kw) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "trend-chip saved";
+    chip.dataset.kw = kw;
+    chip.title = `Bấm để nạp từ khóa "${kw}" vào thanh tìm kiếm`;
+    chip.innerHTML = `<span>⭐ ${escapeHtml(kw)}</span><span class="chip-del" title="Xóa chủ đề đã lưu">×</span>`;
+    chip.addEventListener("click", (ev) => {
+      if (ev.target.classList.contains("chip-del")) {
+        ev.stopPropagation();
+        state.savedSearchTopics = state.savedSearchTopics.filter((x) => x.toLowerCase() !== kw.toLowerCase());
+        renderSavedTopicChips();
+        persistSavedSearchTopics();
+        return;
+      }
+      input.value = kw;
+      const isShop = _SHOPPING_KW_RE.test(kw);
+      if ($("#crawl-allow-shopping")) $("#crawl-allow-shopping").checked = isShop;
+      const selNiche = $("#crawl-niche");
+      if (selNiche && selNiche.querySelector('option[value="custom_search_vn"]')) {
+        selNiche.value = "custom_search_vn";
+      }
+      if (!state.userEditedThresholds) {
+        $("#crawl-min-likes").value = 10;
+        $("#crawl-min-replies").value = 3;
+      }
+      $("#crawl-mod-mode").value = "euphemism";
+      updateCrawlSearchMetaUI();
+      syncAllTopicChipStates();
+      input.focus();
+    });
+    wrap.appendChild(chip);
+  });
+  syncAllTopicChipStates();
+}
+
+function renderQuickTrendChips() {
+  const seasonalWrap = $("#seasonal-chips");
+  const trendWrap = $("#trend-chips");
+  const input = $("#crawl-queries");
+  if (!input) return;
+
+  if (seasonalWrap) {
+    seasonalWrap.innerHTML = "";
+    SEASONAL_SHOPPING_CHIPS.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "trend-chip seasonal";
+      btn.dataset.kw = item.kw;
+      btn.textContent = item.label;
+      btn.title = `Săn bài hỏi mua / review / topic thật về "${item.kw}"`;
+      btn.addEventListener("click", () => {
+        if (input.value.trim().toLowerCase() === item.kw.toLowerCase()) {
+          input.value = "";
+        } else {
+          input.value = item.kw;
+          const selNiche = $("#crawl-niche");
+          if (selNiche && item.niche && selNiche.querySelector(`option[value="${item.niche}"]`)) {
+            selNiche.value = item.niche;
+          }
+          if ($("#crawl-platform") && item.platform) $("#crawl-platform").value = item.platform;
+          if ($("#crawl-allow-shopping")) $("#crawl-allow-shopping").checked = true;
+          if (!state.userEditedThresholds) {
+            $("#crawl-min-likes").value = item.minLikes ?? 15;
+            $("#crawl-min-replies").value = item.minReplies ?? 3;
+          }
+          $("#crawl-mod-mode").value = "euphemism";
+        }
+        updateCrawlSearchMetaUI();
+        syncAllTopicChipStates();
+      });
+      seasonalWrap.appendChild(btn);
+    });
+  }
+
+  if (trendWrap) {
+    trendWrap.innerHTML = "";
+    QUICK_TRENDS.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "trend-chip";
+      btn.dataset.kw = item.kw;
+      btn.textContent = item.label;
+      btn.title = `Tự động mở rộng từ khóa "${item.kw}" thành loạt chủ đề VN thật trên Threads`;
+      btn.addEventListener("click", () => {
+        const items = input.value.split(",").map((s) => s.trim()).filter(Boolean);
+        const existsIdx = items.findIndex((x) => x.toLowerCase() === item.kw.toLowerCase());
+        if (existsIdx >= 0) {
+          items.splice(existsIdx, 1);
+        } else {
+          items.push(item.kw);
+          const selNiche = $("#crawl-niche");
+          if (selNiche && item.niche && selNiche.querySelector(`option[value="${item.niche}"]`)) {
+            selNiche.value = item.niche;
+            selNiche.dispatchEvent(new Event("change"));
+          }
+          $("#crawl-mod-mode").value = "euphemism";
+        }
+        input.value = items.join(", ");
+        updateCrawlSearchMetaUI();
+        syncAllTopicChipStates();
+      });
+      trendWrap.appendChild(btn);
+    });
+  }
+
+  renderSavedTopicChips();
+  updateCrawlSearchMetaUI();
+  syncAllTopicChipStates();
+}
+
+function initUniversalSearchBar() {
+  const input = $("#crawl-queries");
+  const clearBtn = $("#btn-clear-search");
+  const saveBtn = $("#btn-save-topic");
+  const shopCb = $("#crawl-allow-shopping");
+  const likesIn = $("#crawl-min-likes");
+  const repliesIn = $("#crawl-min-replies");
+
+  input?.addEventListener("input", () => {
+    const val = input.value.trim();
+    if (val) {
+      if (_SHOPPING_KW_RE.test(val) && shopCb) {
+        shopCb.checked = true;
+      }
+      // If user types a custom topic while a super-strict preset (e.g. 150 likes / 40 replies) is selected,
+      // auto-switch to universal custom search thresholds so custom topics never come back empty!
+      const selNiche = $("#crawl-niche");
+      if (!state.userEditedThresholds && selNiche) {
+        const curNiche = state.niches.find((n) => n.id === selNiche.value);
+        if (curNiche && (curNiche.min_likes >= 40 || curNiche.min_replies >= 10)) {
+          if (selNiche.querySelector('option[value="custom_search_vn"]')) {
+            selNiche.value = "custom_search_vn";
+          }
+          if (likesIn) likesIn.value = 10;
+          if (repliesIn) repliesIn.value = 3;
+        }
+      }
+    }
+    updateCrawlSearchMetaUI();
+    syncAllTopicChipStates();
+  });
+
+  input?.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      $("#btn-start-crawl")?.click();
+    }
+  });
+
+  clearBtn?.addEventListener("click", () => {
+    if (input) {
+      input.value = "";
+      input.focus();
+    }
+    updateCrawlSearchMetaUI();
+    syncAllTopicChipStates();
+  });
+
+  saveBtn?.addEventListener("click", async () => {
+    const val = (input?.value || "").trim();
+    if (!val) {
+      input?.focus();
+      const orig = saveBtn.textContent;
+      saveBtn.textContent = "Gõ từ khóa trước!";
+      setTimeout(() => {
+        saveBtn.textContent = orig;
+      }, 1400);
+      return;
+    }
+    if (!state.savedSearchTopics.some((x) => x.toLowerCase() === val.toLowerCase())) {
+      state.savedSearchTopics.unshift(val);
+      if (state.savedSearchTopics.length > 20) state.savedSearchTopics = state.savedSearchTopics.slice(0, 20);
+      renderSavedTopicChips();
+      await persistSavedSearchTopics();
+    }
+    const orig = saveBtn.textContent;
+    saveBtn.textContent = "✅ Đã lưu!";
+    setTimeout(() => {
+      saveBtn.textContent = orig;
+    }, 1400);
+  });
+
+  shopCb?.addEventListener("change", updateCrawlSearchMetaUI);
+  likesIn?.addEventListener("input", () => {
+    state.userEditedThresholds = true;
+    updateCrawlSearchMetaUI();
+  });
+  repliesIn?.addEventListener("input", () => {
+    state.userEditedThresholds = true;
+    updateCrawlSearchMetaUI();
+  });
+  $("#crawl-platform")?.addEventListener("change", () => {
+    const plat = $("#crawl-platform").value;
+    if (plat === "x" && $("#crawl-vn-only")) $("#crawl-vn-only").checked = false;
+    else if (plat === "threads" && $("#crawl-vn-only")) $("#crawl-vn-only").checked = true;
+  });
 }
 
 // ======================== CRAWL QUEUE ========================
@@ -674,6 +924,7 @@ async function refreshCrawlerQueue() {
             <strong>@${escapeHtml(p.author)}</strong>
             <span class="pill neutral" style="margin-left:6px;">${platBadge}</span>
             ${nicheTag ? `<span class="pill niche" style="margin-left:4px;">${escapeHtml(nicheTag)}</span>` : ""}
+            ${p.query_used && p.query_used !== "home" ? `<span class="pill query-tag" style="margin-left:4px;" title="Từ khóa đã tìm thấy bài này">🔎 ${escapeHtml(p.query_used)}</span>` : ""}
             <div class="muted-xs">${crawlTime ? `🕒 ${crawlTime} · ` : ""}${escapeHtml(p.timestamp)} · ♥ ${escapeHtml(p.likes_raw)} · 💬 ${escapeHtml(p.replies_raw)} · ${escapeHtml(p.moderation_reason)}</div>
           </div>
         </div>
@@ -937,24 +1188,37 @@ $("#queue-search")?.addEventListener("input", () => {
 $("#btn-start-crawl")?.addEventListener("click", async () => {
   const customRaw = $("#crawl-queries").value.trim();
   const customQueries = customRaw ? customRaw.split(",").map((s) => s.trim()).filter(Boolean) : [];
+  const chosenPlatform = $("#crawl-platform")?.value || "threads";
+  const allowShopping = !!$("#crawl-allow-shopping")?.checked;
+  let nicheId = $("#crawl-niche").value;
+  if (customQueries.length) {
+    const nObj = state.niches.find((n) => n.id === nicheId);
+    if (!nObj || nObj.platform !== chosenPlatform) {
+      nicheId = "custom_search_vn";
+    }
+  }
   $("#btn-start-crawl").disabled = true;
   $("#crawl-progress-wrap").classList.remove("hidden");
   $("#crawl-progress-fill").style.width = "5%";
-  $("#crawl-progress-text").textContent = "Đang khởi động bộ quét...";
+  $("#crawl-progress-text").textContent = customQueries.length
+    ? `Đang săn "${customQueries.join(", ")}"...`
+    : "Đang khởi động bộ quét...";
 
   try {
     const job = await fetchJson("/api/crawler/start", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        niche_id: $("#crawl-niche").value,
+        niche_id: nicheId,
         custom_queries: customQueries,
-        min_likes: parseInt($("#crawl-min-likes").value || "80", 10),
-        min_replies: parseInt($("#crawl-min-replies").value || "8", 10),
+        platform: chosenPlatform,
+        allow_shopping: allowShopping,
+        min_likes: parseInt($("#crawl-min-likes").value || "10", 10),
+        min_replies: parseInt($("#crawl-min-replies").value || "3", 10),
         moderation_mode: $("#crawl-mod-mode").value,
         vietnamese_only: $("#crawl-vn-only").checked,
         max_per_query: 10,
-        auto_fetch_comments_top_n: parseInt($("#crawl-auto-cmts").value || "3", 10),
+        auto_fetch_comments_top_n: parseInt($("#crawl-auto-cmts").value || "5", 10),
       }),
     });
     const timer = setInterval(async () => {

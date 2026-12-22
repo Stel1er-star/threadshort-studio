@@ -84,6 +84,29 @@ def is_vietnamese_text(text: str) -> bool:
     return False
 
 
+_SHOPPING_QUERY_RE = re.compile(
+    r"("
+    r"giáng\s*sinh|noel|christmas|xmas|cây\s*thông|ông\s*già\s*noel|"
+    r"đồ\s*tết|sắm\s*tết|quà\s*tết|áo\s*dài|bao\s*lì\s*xì|decor\s*tết|"
+    r"valentine|quà\s*8/3|quà\s*20/10|quà\s*20/11|trung\s*thu|halloween|"
+    r"quà\s*tặng|đổi\s*quà|gợi\s*ý\s*quà|tặng\s*quà|set\s*quà|"
+    r"decor|trang\s*trí|đèn\s*ngủ|nến\s*thơm|gấu\s*bông|móc\s*khóa|"
+    r"review\s*đồ|đáng\s*mua|săn\s*đồ|mua\s*đồ|đồ\s*gia\s*dụng|đồ\s*dùng|"
+    r"mỹ\s*phẩm|skincare|son\s*môi|nước\s*hoa|phụ\s*kiện|túi\s*xách|giày\s*dép|quần\s*áo|áo\s*len|áo\s*khoác|"
+    r"ốp\s*điện\s*thoại|bàn\s*phím|tai\s*nghe|đồ\s*chơi|đồ\s*ăn\s*vặt|bánh\s*kẹo|xốp\s*bán|shop\s*nào"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def is_shopping_query(queries: list[str] | str | None) -> bool:
+    """Detect whether free-form search keywords target products, gifts, decor, reviews, or seasonal shopping."""
+    if not queries:
+        return False
+    joined = " ".join(queries) if isinstance(queries, list) else str(queries)
+    return bool(_SHOPPING_QUERY_RE.search(joined))
+
+
 def soften_mild_slang(text: str) -> tuple[str, list[str]]:
     cleaned = text
     matched: list[str] = []
@@ -100,6 +123,7 @@ def moderate_text(
     vietnamese_only: bool = True,
     is_comment: bool = False,
     has_images: bool = False,
+    allow_shopping: bool = False,
 ) -> dict[str, Any]:
     """Classify text safety for TikTok/YouTube Shorts monetization compliance."""
     raw = (text or "").strip()
@@ -174,7 +198,7 @@ def moderate_text(
                 "cleaned_text": raw,
             }
 
-    is_ad, ad_reason = detect_ad_or_seeding(raw, has_images=has_images)
+    is_ad, ad_reason = detect_ad_or_seeding(raw, has_images=has_images, allow_shopping=allow_shopping)
     if is_ad:
         flags.append("spam_promo")
         reasons.append(ad_reason)
@@ -291,6 +315,7 @@ def filter_and_moderate_comments(
     mode: str = "strict",
     vietnamese_only: bool = True,
     post_author: str = "",
+    allow_shopping: bool = False,
 ) -> list[dict[str, Any]]:
     """Run logical ad/filler/ratio curation + moderation while keeping nested replies glued under parents."""
     curated = curate_threads_comments(
@@ -300,6 +325,7 @@ def filter_and_moderate_comments(
         max_parents=24,
         max_auto_replies_per_parent=2,
         max_kept_replies_per_parent=4,
+        allow_shopping=allow_shopping,
     )
     tagged_comments = curated["flat_comments"]
     out: list[dict[str, Any]] = []
@@ -312,6 +338,7 @@ def filter_and_moderate_comments(
             vietnamese_only=vietnamese_only,
             is_comment=True,
             has_images=bool(c.get("images") or c.get("videos")),
+            allow_shopping=allow_shopping,
         )
         enriched = dict(c)
         if c.get("filter_tag") == "ad":
@@ -357,13 +384,21 @@ _BORING_PROMO_RE = re.compile(
     re.I,
 )
 
+_SHOPPING_DRY_RE = re.compile(
+    r"\b(tuyển\s+dụng|tuyển\s+gấp|tuyển\s+ctv|việc\s+làm\s+tại\s+nhà|chứng\s+minh\s+rằng)\b",
+    re.I,
+)
 
-def is_dry_or_promo_post(text: str) -> bool:
+
+def is_dry_or_promo_post(text: str, allow_shopping: bool = False) -> bool:
     """Detect job ads, sales promos, or dry math/trivia posts that make boring short videos."""
     raw = (text or "").strip()
     if not raw:
         return True
-    if _BORING_PROMO_RE.search(raw):
+    if allow_shopping:
+        if _SHOPPING_DRY_RE.search(raw):
+            return True
+    elif _BORING_PROMO_RE.search(raw):
         return True
     # Pure dry math/formula trivia like "Fact: 0.(9) = 1"
     if re.match(r"^\s*fact\s*:", raw, flags=re.I) and any(ch in raw for ch in ("=", "+", "÷", "√")):
@@ -377,6 +412,7 @@ def compute_viral_score(
     text: str,
     clean_comments: int = 0,
     niche_id: str = "",
+    allow_shopping: bool = False,
 ) -> int:
     """Compute 0-100 viral score combining engagement, debate ratio, rage-bait & absurd-funny hooks."""
     score = 0.0
@@ -488,9 +524,36 @@ def compute_viral_score(
     ]
     t_hits = sum(1 for h in topic_prompt_hooks if h in low)
 
+    # Seasonal / Shopping / Gift discovery hooks (high buyer intent & comment recommendations!)
+    shopping_hooks = [
+        "gợi ý",
+        "mua ở đâu",
+        "shop nào",
+        "xốp",
+        "đổi quà",
+        "quà noel",
+        "giáng sinh",
+        "đồ tết",
+        "sắm tết",
+        "decor",
+        "review",
+        "đáng mua",
+        "cây thông",
+        "áo dài",
+        "set quà",
+        "ngân sách",
+        "tầm giá",
+        "tặng gì",
+        "mua gì",
+        "giới thiệu",
+    ]
+    s_hits = sum(1 for h in shopping_hooks if h in low)
+
     d_hits = sum(1 for h in debate_hooks if h in low)
     f_hits = sum(1 for h in funny_hooks if h in low)
-    if niche_id == "topic_confession_vn":
+    if allow_shopping or niche_id in ("custom_search_vn", "seasonal_noel_vn", "seasonal_tet_vn", "shopping_review_vn"):
+        score += min(22.0, s_hits * 6.5 + t_hits * 4.5 + f_hits * 2.5)
+    elif niche_id == "topic_confession_vn":
         score += min(24.0, t_hits * 8.0 + f_hits * 2.5)
         # Concise prompt that sparks hundreds/thousands of replies = #1 viral Short format!
         if len(text or "") <= 220 and replies >= 80:
@@ -511,8 +574,8 @@ def compute_viral_score(
     elif n < 18:
         score -= 8.0
 
-    # Penalize dry trivia / promo / sales / job ads
-    if is_dry_or_promo_post(text):
+    # Penalize dry trivia / promo / sales / job ads (skip promo penalty in shopping search mode)
+    if is_dry_or_promo_post(text, allow_shopping=allow_shopping):
         score -= 26.0
 
     # Clean verified comments boost

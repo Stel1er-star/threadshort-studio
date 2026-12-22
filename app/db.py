@@ -166,19 +166,28 @@ def upsert_crawled_post(post: dict[str, Any]) -> tuple[int, bool]:
     comments_json = json.dumps(post.get("comments") or [], ensure_ascii=False)
 
     with _get_conn() as conn:
-        existing = conn.execute("SELECT id, review_state, comments_json, clean_comment_count, videos_json FROM crawled_posts WHERE url = ?", (url,)).fetchone()
+        existing = conn.execute(
+            "SELECT id, review_state, moderation_status, comments_json, clean_comment_count, videos_json FROM crawled_posts WHERE url = ?",
+            (url,),
+        ).fetchone()
         if existing:
             post_id = int(existing["id"])
             old_state = existing["review_state"]
+            old_mod = existing["moderation_status"]
+            new_mod = str(post.get("moderation_status", "approved"))
             # Preserve comments & videos if new upsert doesn't pass them
             keep_comments_json = comments_json if (post.get("comments")) else existing["comments_json"]
             keep_videos_json = videos_json if (post.get("videos")) else (existing["videos_json"] or "[]")
             keep_clean_cnt = int(post.get("clean_comment_count") or existing["clean_comment_count"] or 0)
-            new_review_state = old_state if old_state in ("rejected", "used", "approved") else post.get("review_state", "new")
+            # If a post was previously auto-rejected (e.g. shopping promo) and is now approved under shopping search, restore to 'new'
+            if old_state == "rejected" and old_mod == "rejected" and new_mod in ("approved", "needs_review"):
+                new_review_state = "new"
+            else:
+                new_review_state = old_state if old_state in ("rejected", "used", "approved") else post.get("review_state", "new")
             conn.execute(
                 """
                 UPDATE crawled_posts
-                SET likes_raw = ?, likes_count = ?, replies_raw = ?, replies_count = ?,
+                SET niche_id = ?, query_used = ?, likes_raw = ?, likes_count = ?, replies_raw = ?, replies_count = ?,
                     viral_score = ?, safety_score = ?, moderation_status = ?,
                     moderation_flags_json = ?, moderation_reason = ?,
                     review_state = ?, videos_json = ?, comments_json = ?, clean_comment_count = ?,
@@ -186,13 +195,15 @@ def upsert_crawled_post(post: dict[str, Any]) -> tuple[int, bool]:
                 WHERE id = ?
                 """,
                 (
+                    str(post.get("niche_id", "")),
+                    str(post.get("query_used", "")),
                     str(post.get("likes_raw", "0")),
                     int(post.get("likes_count", 0)),
                     str(post.get("replies_raw", "0")),
                     int(post.get("replies_count", 0)),
                     int(post.get("viral_score", 0)),
                     int(post.get("safety_score", 100)),
-                    str(post.get("moderation_status", "approved")),
+                    new_mod,
                     flags_json,
                     str(post.get("moderation_reason", "")),
                     new_review_state,

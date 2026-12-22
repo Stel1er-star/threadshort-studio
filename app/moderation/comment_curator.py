@@ -47,6 +47,25 @@ _HARD_AD_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Shopping-safe mode: only hard-block external spam links, phone PII, Zalo/Tele, job recruiting, link-in-bio spam & gambling.
+# Allows genuine buyer questions, gift discussions, product reviews & platform mentions (Shopee, TikTok Shop, decor, giá, order).
+_SHOPPING_HARD_SPAM_RE = re.compile(
+    r"("
+    r"https?://\S+|"
+    r"\b0\d{8,10}\b|"
+    r"link\s*(?:ở|trong|dưới|trên)?\s*(?:bio|tiểu\s*sử|trang\s*cá\s*nhân)|"
+    r"(?:bấm|nhấn)\s*(?:vào\s*)?(?:link|bio|giỏ\s*hàng|tiểu\s*sử)|"
+    r"chốt\s*đơn\s*(?:ngay|nhanh|liền)|"
+    r"(?:ib|inbox|nhắn\s*tin|liên\s*hệ)\s*(?:zalo|tele(?:gram)?|báo\s*giá)|"
+    r"(?:zalo|tele(?:gram)?)\s*[:\-]?\s*\d|"
+    r"tuyển\s*(?:ctv|cộng\s*tác\s*viên|nhân\s*viên|mẫu|người\s*làm|sỉ|đại\s*lý)|"
+    r"việc\s*làm\s*(?:tại\s*nhà|online|part\s*time)|kiếm\s*tiền\s*online|hoa\s*hồng\s*cao|"
+    r"(?:follow|fl|tym|tim|tương\s*tác)\s*chéo|"
+    r"tài\s*xỉu|cá\s*độ|cờ\s*bạc|xóc\s*đĩa|nổ\s*hũ|kubet|789bet|jun88|new88|cho\s*vay\s*lãi"
+    r")",
+    re.IGNORECASE,
+)
+
 # Soft promo signals used ONLY when a commenter replies to THEMSELVES (the classic Threads shop seeding trick!)
 _SELF_PROMO_REPLY_RE = re.compile(
     r"("
@@ -130,10 +149,17 @@ def detect_ad_or_seeding(
     is_reply: bool = False,
     parent_author: str = "",
     has_images: bool = False,
+    allow_shopping: bool = False,
 ) -> tuple[bool, str]:
     """Return (is_ad, reason_vi) for shop ads, affiliate spam, and self-reply seeding traps."""
     raw = (text or "").strip()
     if not raw:
+        return False, ""
+
+    if allow_shopping:
+        m_spam = _SHOPPING_HARD_SPAM_RE.search(raw)
+        if m_spam:
+            return True, f"Spam / Link / Tuyển CTV ({m_spam.group(0)[:24]})"
         return False, ""
 
     m_hard = _HARD_AD_RE.search(raw)
@@ -224,6 +250,7 @@ def curate_threads_comments(
     max_parents: int = 12,
     max_auto_replies_per_parent: int = 2,
     max_kept_replies_per_parent: int = 4,
+    allow_shopping: bool = False,
 ) -> dict[str, Any]:
     """Organize flat scraped comments into curated parent threads with selectable nested replies.
 
@@ -277,6 +304,7 @@ def curate_threads_comments(
             author=p_author,
             is_reply=False,
             has_images=bool(parent.get("images")),
+            allow_shopping=allow_shopping,
         )
         if is_ad_p:
             parent["filter_tag"] = "ad"
@@ -327,6 +355,7 @@ def curate_threads_comments(
                 is_reply=True,
                 parent_author=p_author,
                 has_images=bool(r.get("images")),
+                allow_shopping=allow_shopping,
             )
             if is_ad_r:
                 r["filter_tag"] = "ad"

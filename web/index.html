@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ThreadShort Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='44' text-anchor='middle' fill='white' font-family='Arial' font-size='36' font-weight='bold'%3E@%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -71,27 +72,71 @@
           </div>
         </div>
 
-        <div class="surface">
-          <div class="crawl-bar">
-            <select id="crawl-niche" class="select-clean" style="width:230px;"></select>
-            <input id="crawl-queries" type="text" class="input-clean" placeholder="Từ khóa riêng (tùy chọn, cách nhau dấu phẩy)..." />
-            <button id="btn-toggle-crawl-filters" class="btn ghost">⚙️ Bộ lọc</button>
-            <button id="btn-start-crawl" class="btn primary">🔥 Quét bài mới</button>
+        <div class="surface search-hub-surface">
+          <!-- Row 1: Universal Keyword / Product / Topic Search Bar -->
+          <div class="universal-search-bar">
+            <div class="u-search-input-wrap">
+              <span class="u-search-icon" aria-hidden="true">🔎</span>
+              <input
+                id="crawl-queries"
+                type="text"
+                class="input-clean u-search-input"
+                autocomplete="off"
+                placeholder="Gõ bất kỳ chủ đề, sản phẩm hay dịp lễ muốn săn (VD: đồ giáng sinh, quà noel, đồ tết, decor phòng, cây thông mini...) — Enter để quét!"
+              />
+              <button id="btn-clear-search" type="button" class="u-clear-btn hidden" title="Xóa từ khóa">✕</button>
+            </div>
+            <select id="crawl-platform" class="select-clean u-platform-select" title="Nền tảng muốn tìm kiếm">
+              <option value="threads" selected>🧵 Threads VN</option>
+              <option value="facebook">📘 Facebook</option>
+              <option value="youtube">📺 YouTube</option>
+              <option value="x">𝕏 X / Twitter</option>
+            </select>
+            <button id="btn-save-topic" type="button" class="btn ghost u-save-btn" title="Lưu từ khóa này thành nút bấm nhanh để dùng lại sau">⭐ Lưu</button>
+            <button id="btn-start-crawl" type="button" class="btn primary u-search-go">🔍 Săn bài ngay</button>
+          </div>
+
+          <!-- Row 2: Shopping Mode Toggle + Preset Niche + Filter Drawer Trigger -->
+          <div class="crawl-sub-bar">
+            <label
+              id="lbl-shopping-mode"
+              class="shopping-mode-pill"
+              title="Bật khi săn đồ Giáng Sinh, đồ Tết, quà tặng, review sản phẩm: giữ bài hỏi mua & gợi ý shop thật, vẫn tự chặn link spam, SĐT/Zalo, tuyển CTV, cờ bạc"
+            >
+              <input id="crawl-allow-shopping" type="checkbox" checked />
+              <span>🛍️ Chế độ Săn Đồ / Review</span>
+            </label>
+            <div class="niche-inline-wrap">
+              <span class="muted-xs" style="white-space:nowrap;">Ngách sẵn:</span>
+              <select id="crawl-niche" class="select-clean compact" style="max-width:270px;"></select>
+            </div>
+            <span id="crawl-threshold-badge" class="threshold-badge" title="Ngưỡng lọc hiện tại (bấm Bộ lọc để chỉnh)">♥ ≥ 10 · 💬 ≥ 3</span>
+            <button id="btn-toggle-crawl-filters" type="button" class="btn ghost small">⚙️ Bộ lọc</button>
+          </div>
+
+          <!-- Row 3: Categorized Quick Chips (Seasonal/Shopping + Entertainment + User Saved) -->
+          <div class="trend-strip seasonal-strip">
+            <span class="strip-label">🛍️ Săn đồ & Dịp lễ:</span>
+            <div id="seasonal-chips" class="trend-chips"></div>
           </div>
           <div class="trend-strip">
-            <span class="muted-xs" style="white-space:nowrap;">🔥 Trend nhanh:</span>
+            <span class="strip-label">🔥 Trend giải trí:</span>
             <div id="trend-chips" class="trend-chips"></div>
+          </div>
+          <div id="saved-topics-row" class="trend-strip saved-strip hidden">
+            <span class="strip-label">⭐ Đã lưu:</span>
+            <div id="saved-topic-chips" class="trend-chips"></div>
           </div>
 
           <div id="crawl-filters-drawer" class="drawer hidden">
             <div class="grid-3">
               <label class="field">
                 <span>Tim tối thiểu</span>
-                <input id="crawl-min-likes" type="number" value="80" min="0" class="input-clean" />
+                <input id="crawl-min-likes" type="number" value="10" min="0" class="input-clean" />
               </label>
               <label class="field">
                 <span>Bình luận tối thiểu</span>
-                <input id="crawl-min-replies" type="number" value="8" min="0" class="input-clean" />
+                <input id="crawl-min-replies" type="number" value="3" min="0" class="input-clean" />
               </label>
               <label class="field">
                 <span>Chế độ kiểm duyệt</span>
