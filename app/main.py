@@ -44,6 +44,11 @@ from app.demos import get_demo_script
 from app.director.ai_director import _enrich_script_with_image_ocr, generate_director_plan
 from app.director.meme_matcher import assign_contextual_memes, load_meme_catalog, save_meme_catalog
 from app.ocr.image_reader import combine_caption_and_ocr, read_images_text
+from app.vision.product_matcher import (
+    analyze_product_image,
+    rank_posts_for_product,
+    score_post_product_match,
+)
 from app.models import (
     DirectorPlanRequest,
     MemeAsset,
@@ -276,12 +281,19 @@ class CrawlStartRequest(BaseModel):
     custom_queries: list[str] = []
     platform: Optional[str] = None
     allow_shopping: Optional[bool] = None
+    product_profile: Optional[dict[str, Any]] = None
     min_likes: Optional[int] = None
     min_replies: Optional[int] = None
     moderation_mode: str = "euphemism"
     vietnamese_only: Optional[bool] = None
     max_per_query: int = 10
     auto_fetch_comments_top_n: int = 5
+
+
+class ProductMatchRequest(BaseModel):
+    product_profile: dict[str, Any]
+    limit: int = 40
+    min_score: int = 24
 
 
 class ReviewRequest(BaseModel):
@@ -478,6 +490,42 @@ async def api_apply_euphemisms(req: EuphemismApplyRequest) -> dict[str, Any]:
     }
 
 
+@app.post("/api/vision/analyze-product")
+async def api_vision_analyze_product(
+    image: UploadFile = File(...),
+    hint: str = Form(""),
+) -> dict[str, Any]:
+    """Identify a seller's product photo (upload or camera capture) and generate matching VN social queries."""
+    raw = await image.read()
+    if not raw:
+        raise HTTPException(status_code=400, detail="Chưa nhận được ảnh sản phẩm.")
+    if len(raw) > 15 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Ảnh quá lớn (tối đa 15MB).")
+    try:
+        result = await analyze_product_image(raw, mime=image.content_type or "image/jpeg", user_hint=hint)
+        # Also report how many already-crawled posts in the local queue match right away
+        existing_posts = list_crawled_posts(review_state="fresh", limit=200)
+        matched_existing = rank_posts_for_product(existing_posts, result, min_score=28)
+        result["existing_matches_count"] = len(matched_existing)
+        return result
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Lỗi nhận diện ảnh sản phẩm: {str(exc)[:220]}") from exc
+
+
+@app.post("/api/crawler/match-product")
+async def api_crawler_match_product(req: ProductMatchRequest) -> dict[str, Any]:
+    """Instantly find & rank already-crawled posts in SQLite that match the uploaded product."""
+    posts = list_crawled_posts(review_state="all", limit=250)
+    eligible = [p for p in posts if p.get("moderation_status") != "rejected"]
+    matched = rank_posts_for_product(eligible, req.product_profile, min_score=req.min_score)[: req.limit]
+    return {
+        "count": len(matched),
+        "posts": matched,
+    }
+
+
 @app.get("/api/crawler/niches")
 async def api_crawler_niches() -> list[dict[str, Any]]:
     return list_niches()
@@ -517,6 +565,12 @@ async def _run_crawl_job(job_id: str, req: CrawlStartRequest) -> None:
                 allow_shopping=req.allow_shopping,
             ),
         )
+        if req.product_profile and summary.get("touched_post_ids"):
+            touched_posts = list_crawled_posts(ids=summary["touched_post_ids"], limit=100)
+            p_scores: dict[str, dict[str, Any]] = {}
+            for tp in touched_posts:
+                p_scores[str(tp["id"])] = score_post_product_match(tp, req.product_profile)
+            summary["product_scores"] = p_scores
         job["status"] = "completed"
         job["progress"] = 100
         job["message"] = summary["message"]

@@ -72,8 +72,8 @@
           </div>
         </div>
 
-        <div class="surface search-hub-surface">
-          <!-- Row 1: Universal Keyword / Product / Topic Search Bar -->
+        <div id="search-hub-surface" class="surface search-hub-surface">
+          <!-- Row 1: Universal Keyword / Product / Topic Search Bar + Visual Product Search -->
           <div class="universal-search-bar">
             <div class="u-search-input-wrap">
               <span class="u-search-icon" aria-hidden="true">🔎</span>
@@ -82,10 +82,13 @@
                 type="text"
                 class="input-clean u-search-input"
                 autocomplete="off"
-                placeholder="Gõ bất kỳ chủ đề, sản phẩm hay dịp lễ muốn săn (VD: đồ giáng sinh, quà noel, đồ tết, decor phòng, cây thông mini...) — Enter để quét!"
+                placeholder="Gõ từ khóa, hoặc kéo thả / Ctrl+V / chụp ảnh sản phẩm muốn bán để tìm bài khớp..."
               />
               <button id="btn-clear-search" type="button" class="u-clear-btn hidden" title="Xóa từ khóa">✕</button>
             </div>
+            <input id="inp-product-photo" type="file" accept="image/*" class="hidden" />
+            <button id="btn-product-photo" type="button" class="btn secondary u-media-btn" title="Chọn ảnh sản phẩm / quà tặng từ máy (hoặc kéo thả / Ctrl+V ảnh vào đây)">🖼️ Ảnh SP</button>
+            <button id="btn-product-camera" type="button" class="btn secondary u-media-btn" title="Mở Camera chụp trực tiếp món đồ muốn bán để AI nhận diện & tìm bài khớp">📷 Chụp ảnh</button>
             <select id="crawl-platform" class="select-clean u-platform-select" title="Nền tảng muốn tìm kiếm">
               <option value="threads" selected>🧵 Threads VN</option>
               <option value="facebook">📘 Facebook</option>
@@ -94,6 +97,54 @@
             </select>
             <button id="btn-save-topic" type="button" class="btn ghost u-save-btn" title="Lưu từ khóa này thành nút bấm nhanh để dùng lại sau">⭐ Lưu</button>
             <button id="btn-start-crawl" type="button" class="btn primary u-search-go">🔍 Săn bài ngay</button>
+          </div>
+
+          <!-- Visual Product Match Card (shows automatically after choosing/capturing/pasting a product photo) -->
+          <div id="product-match-panel" class="product-match-panel hidden">
+            <div class="pm-thumb-col">
+              <img id="pm-thumb" class="pm-thumb" alt="Ảnh sản phẩm" />
+              <div class="pm-thumb-actions">
+                <button id="btn-pm-change" type="button" class="btn ghost xs" title="Chọn ảnh khác">🖼️ Đổi</button>
+                <button id="btn-pm-retake" type="button" class="btn ghost xs" title="Chụp lại bằng camera">📷 Chụp</button>
+              </div>
+            </div>
+            <div class="pm-info-col">
+              <div class="pm-head-row">
+                <div class="pm-title-wrap">
+                  <span class="pm-eyebrow">🎯 AI NHẬN DIỆN SẢN PHẨM</span>
+                  <div class="pm-name-line">
+                    <strong id="pm-name">Đang nhận diện sản phẩm...</strong>
+                    <span id="pm-conf-pill" class="pill safe hidden">92%</span>
+                    <span id="pm-occasion-pill" class="pill query-tag hidden">🎄 Giáng Sinh</span>
+                  </div>
+                </div>
+                <button id="btn-pm-close" type="button" class="btn ghost xs" title="Đóng khung ảnh sản phẩm">✕ Đóng</button>
+              </div>
+
+              <div id="pm-status" class="muted-xs" style="margin-top:2px;"></div>
+              <div id="pm-ocr-line" class="pm-meta-line hidden"></div>
+              <div id="pm-alts-row" class="pm-alts-row hidden"></div>
+
+              <div class="pm-queries-wrap">
+                <span class="muted-xs" style="white-space:nowrap;">Từ khóa khớp SP (bấm bật/tắt):</span>
+                <div id="pm-query-chips" class="trend-chips"></div>
+              </div>
+
+              <div id="pm-angles" class="pm-angles hidden"></div>
+
+              <div class="pm-refine-bar">
+                <input
+                  id="pm-hint"
+                  type="text"
+                  class="input-clean compact"
+                  style="flex:1;min-width:170px;"
+                  placeholder="Ghi chú thêm nếu muốn chỉnh sát hơn (VD: cây thông 30cm 120k, quà tặng bạn gái...)"
+                />
+                <button id="btn-pm-reanalyze" type="button" class="btn ghost small">✨ Phân tích lại</button>
+                <button id="btn-pm-match-local" type="button" class="btn secondary small">⚡ Xem bài có sẵn (<span id="pm-existing-cnt">0</span>)</button>
+                <button id="btn-pm-crawl" type="button" class="btn primary small">🎯 Săn bài mới khớp SP này</button>
+              </div>
+            </div>
           </div>
 
           <!-- Row 2: Shopping Mode Toggle + Preset Niche + Filter Drawer Trigger -->
@@ -166,6 +217,7 @@
 
         <div class="toolbar">
           <div class="segmented">
+            <button class="seg-btn queue-filter hidden" data-filter="product_match">🎯 Khớp SP (<span id="pm-filter-count">0</span>)</button>
             <button class="seg-btn queue-filter hidden" data-filter="latest">🆕 Vừa quét (<span id="latest-crawl-count">0</span>)</button>
             <button class="seg-btn queue-filter active" data-filter="fresh">✨ Chưa dùng</button>
             <button class="seg-btn queue-filter" data-filter="needs_review">⚠️ Cần duyệt</button>
@@ -1062,6 +1114,31 @@
         <div id="meme-picker-cats" class="meme-dock-cats" style="margin:0;"></div>
       </div>
       <div id="meme-picker-grid" class="meme-picker-grid"></div>
+    </div>
+  </div>
+
+  <!-- WEBCAM / PRODUCT CAMERA CAPTURE MODAL -->
+  <div id="camera-modal" class="modal-backdrop hidden">
+    <div class="modal-box surface" style="max-width:540px;">
+      <div class="scenes-head" style="margin-bottom:10px;">
+        <div>
+          <h2>📷 Chụp ảnh sản phẩm / quà tặng</h2>
+          <p class="subtitle">Đưa món đồ bạn muốn bán vào khung hình rồi bấm Chụp — AI sẽ tự nhận diện & tìm bài khớp ngay</p>
+        </div>
+        <button id="btn-close-camera" type="button" class="btn ghost small">✕</button>
+      </div>
+      <div class="camera-stage">
+        <video id="camera-video" autoplay playsinline muted></video>
+        <canvas id="camera-canvas" class="hidden"></canvas>
+        <div id="camera-error" class="camera-error hidden"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button id="btn-camera-fallback-file" type="button" class="btn ghost small">🖼️ Chọn ảnh từ máy thay thế</button>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-camera-switch" type="button" class="btn secondary small hidden">🔄 Đổi cam</button>
+          <button id="btn-camera-snap" type="button" class="btn primary">📸 Chụp & Nhận diện ngay</button>
+        </div>
+      </div>
     </div>
   </div>
 

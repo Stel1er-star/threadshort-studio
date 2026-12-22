@@ -37,6 +37,7 @@ FORBIDDEN_SUBSTRS = (
     "tts_cache",
     "ocr_cache",
     "ocr_models",
+    "vision_models",
     "assets/logos/",
     "data/work",
     ".venv",

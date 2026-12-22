@@ -17,6 +17,12 @@ const state = {
   autoSfx: true,
   savedSearchTopics: [],
   userEditedThresholds: false,
+  activeProductProfile: null,
+  activeProductFile: null,
+  activeProductPreviewUrl: "",
+  activeProductSelectedQueries: [],
+  productMatchPosts: [],
+  productScoreMap: {},
   assets: { backgrounds: [], bgm: [], sfx: [], memes: [], logos: [], outputs: [] },
   script: null,
 };
@@ -170,6 +176,7 @@ async function init() {
   state.savedSearchTopics = mergedTopics;
   renderQuickTrendChips();
   initUniversalSearchBar();
+  initProductVisualSearch();
 
   const selMood = $("#sel-mood");
   selMood.innerHTML = presets.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
@@ -742,6 +749,392 @@ function initUniversalSearchBar() {
   });
 }
 
+// ======================== VISUAL PRODUCT SEARCH (PHOTO / CAMERA / PASTE / DRAG-DROP) ========================
+let _cameraStream = null;
+let _cameraFacingMode = "environment";
+
+function stopProductCamera() {
+  if (_cameraStream) {
+    _cameraStream.getTracks().forEach((t) => {
+      try {
+        t.stop();
+      } catch {}
+    });
+    _cameraStream = null;
+  }
+  const vid = $("#camera-video");
+  if (vid) vid.srcObject = null;
+}
+
+function closeCameraModal() {
+  stopProductCamera();
+  $("#camera-modal")?.classList.add("hidden");
+}
+
+async function openProductCameraModal() {
+  const modal = $("#camera-modal");
+  const vid = $("#camera-video");
+  const errBox = $("#camera-error");
+  const snapBtn = $("#btn-camera-snap");
+  if (!modal || !vid) return;
+
+  modal.classList.remove("hidden");
+  errBox?.classList.add("hidden");
+  vid.classList.remove("hidden");
+  if (snapBtn) snapBtn.disabled = false;
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    vid.classList.add("hidden");
+    if (errBox) {
+      errBox.textContent = "Trình duyệt chưa hỗ trợ mở Camera trực tiếp. Bro bấm 'Chọn ảnh từ máy thay thế' hoặc nhấn Ctrl+V để dán ảnh sản phẩm nhé!";
+      errBox.classList.remove("hidden");
+    }
+    if (snapBtn) snapBtn.disabled = true;
+    return;
+  }
+
+  stopProductCamera();
+  try {
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: _cameraFacingMode }, width: { ideal: 1280 }, height: { ideal: 960 } },
+        audio: false,
+      });
+    } catch {
+      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    }
+    _cameraStream = stream;
+    vid.srcObject = stream;
+    await vid.play().catch(() => {});
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const cams = devices.filter((d) => d.kind === "videoinput");
+      $("#btn-camera-switch")?.classList.toggle("hidden", cams.length < 2);
+    } catch {}
+  } catch (err) {
+    vid.classList.add("hidden");
+    if (errBox) {
+      errBox.innerHTML =
+        `Không tìm thấy hoặc chưa cấp quyền Camera (${escapeHtml(err.message || err.name)}).<br/>` +
+        `Bro có thể cắm webcam, cấp quyền Camera ở thanh địa chỉ, hoặc bấm <strong>🖼️ Chọn ảnh từ máy thay thế</strong>!`;
+      errBox.classList.remove("hidden");
+    }
+    if (snapBtn) snapBtn.disabled = true;
+  }
+}
+
+function syncProductQueriesToSearchBar() {
+  const input = $("#crawl-queries");
+  if (!input) return;
+  input.value = state.activeProductSelectedQueries.join(", ");
+  if (state.activeProductProfile) {
+    state.activeProductProfile.search_queries = [...state.activeProductSelectedQueries];
+  }
+  if ($("#crawl-allow-shopping")) $("#crawl-allow-shopping").checked = true;
+  const selNiche = $("#crawl-niche");
+  if (selNiche && selNiche.querySelector('option[value="custom_search_vn"]')) {
+    selNiche.value = "custom_search_vn";
+  }
+  if (!state.userEditedThresholds) {
+    if ($("#crawl-min-likes")) $("#crawl-min-likes").value = 10;
+    if ($("#crawl-min-replies")) $("#crawl-min-replies").value = 3;
+  }
+  updateCrawlSearchMetaUI();
+  syncAllTopicChipStates();
+}
+
+function renderProductMatchPanel(profile) {
+  const panel = $("#product-match-panel");
+  if (!panel || !profile) return;
+  panel.classList.remove("hidden");
+
+  $("#pm-name").textContent = profile.product_name || "Sản phẩm";
+  const engineLabel =
+    profile.engine === "gemini_vision"
+      ? "Gemini AI"
+      : profile.engine === "openai_vision"
+      ? "Vision AI"
+      : "SigLIP AI";
+  const confEl = $("#pm-conf-pill");
+  if (confEl) {
+    confEl.textContent = `${engineLabel} · ${profile.confidence || 85}%`;
+    confEl.classList.remove("hidden");
+  }
+  const occEl = $("#pm-occasion-pill");
+  if (occEl) {
+    occEl.textContent = `🏷️ ${profile.occasion || profile.category || "Sản phẩm"}`;
+    occEl.classList.remove("hidden");
+  }
+  $("#pm-status").textContent = `Danh mục: ${profile.category || "Đồ bán hàng"} · Bấm "🎯 Săn bài mới khớp SP này" để quét Threads/FB/YT ngay!`;
+
+  const ocrEl = $("#pm-ocr-line");
+  if (ocrEl) {
+    if (profile.ocr_text) {
+      ocrEl.innerHTML = `📝 <strong>Chữ trên bao bì/nhãn:</strong> ${escapeHtml(profile.ocr_text)}`;
+      ocrEl.classList.remove("hidden");
+    } else {
+      ocrEl.classList.add("hidden");
+    }
+  }
+
+  // Alternative top-2/3 visual matches so user can switch with 1 click if needed
+  const altsEl = $("#pm-alts-row");
+  if (altsEl) {
+    const alts = (profile.alternatives || []).slice(1);
+    if (alts.length) {
+      altsEl.innerHTML = `<span>Hoặc gần giống:</span>`;
+      alts.forEach((alt) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pm-alt-btn";
+        b.textContent = alt.name_vi;
+        b.title = "Bấm nếu món đồ của bro giống loại này hơn";
+        b.addEventListener("click", () => {
+          profile.product_name = alt.name_vi;
+          profile.search_queries = [...(alt.queries || [])];
+          profile.match_terms = Array.from(new Set([...(alt.queries || []), ...(profile.match_terms || [])]));
+          state.activeProductSelectedQueries = [...profile.search_queries];
+          renderProductMatchPanel(profile);
+          syncProductQueriesToSearchBar();
+        });
+        altsEl.appendChild(b);
+      });
+      altsEl.classList.remove("hidden");
+    } else {
+      altsEl.classList.add("hidden");
+    }
+  }
+
+  // Toggleable matched search query chips
+  const qWrap = $("#pm-query-chips");
+  if (qWrap) {
+    qWrap.innerHTML = "";
+    const allQs = profile.search_queries || [];
+    allQs.forEach((kw) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      const isOn = state.activeProductSelectedQueries.some((x) => x.toLowerCase() === kw.toLowerCase());
+      chip.className = `trend-chip seasonal${isOn ? " active" : ""}`;
+      chip.textContent = `${isOn ? "✓ " : "+ "}${kw}`;
+      chip.addEventListener("click", () => {
+        const idx = state.activeProductSelectedQueries.findIndex((x) => x.toLowerCase() === kw.toLowerCase());
+        if (idx >= 0) {
+          if (state.activeProductSelectedQueries.length > 1) {
+            state.activeProductSelectedQueries.splice(idx, 1);
+          }
+        } else {
+          state.activeProductSelectedQueries.push(kw);
+        }
+        renderProductMatchPanel(profile);
+        syncProductQueriesToSearchBar();
+      });
+      qWrap.appendChild(chip);
+    });
+  }
+
+  // Selling / content angles
+  const angEl = $("#pm-angles");
+  if (angEl) {
+    const angles = profile.content_angles || [];
+    if (angles.length) {
+      angEl.innerHTML = `💡 <strong>Gợi ý lồng bán hàng:</strong> ${angles.map((a) => escapeHtml(a)).join(" · ")}`;
+      angEl.classList.remove("hidden");
+    } else {
+      angEl.classList.add("hidden");
+    }
+  }
+
+  const exCnt = $("#pm-existing-cnt");
+  if (exCnt) exCnt.textContent = profile.existing_matches_count ?? 0;
+}
+
+async function analyzeUploadedProductFile(file, hint = "") {
+  if (!file) return;
+  state.activeProductFile = file;
+  if (state.activeProductPreviewUrl) {
+    try {
+      URL.revokeObjectURL(state.activeProductPreviewUrl);
+    } catch {}
+  }
+  state.activeProductPreviewUrl = URL.createObjectURL(file);
+
+  const panel = $("#product-match-panel");
+  if (panel) panel.classList.remove("hidden");
+  if ($("#pm-thumb")) $("#pm-thumb").src = state.activeProductPreviewUrl;
+  $("#pm-name").textContent = "⏳ Đang nhận diện sản phẩm bằng AI...";
+  $("#pm-conf-pill")?.classList.add("hidden");
+  $("#pm-occasion-pill")?.classList.add("hidden");
+  $("#pm-ocr-line")?.classList.add("hidden");
+  $("#pm-alts-row")?.classList.add("hidden");
+  $("#pm-angles")?.classList.add("hidden");
+  if ($("#pm-query-chips")) $("#pm-query-chips").innerHTML = "";
+  $("#pm-status").textContent = "Đang phân tích hình ảnh sản phẩm & tạo từ khóa khớp (lần đầu tiên có thể mất vài giây)...";
+
+  try {
+    const fd = new FormData();
+    fd.append("image", file, file.name || "product.jpg");
+    fd.append("hint", hint || ($("#pm-hint")?.value || "").trim());
+
+    const res = await fetchJson("/api/vision/analyze-product", {
+      method: "POST",
+      body: fd,
+    });
+    state.activeProductProfile = res;
+    state.activeProductSelectedQueries = [...(res.search_queries || [])];
+    renderProductMatchPanel(res);
+    syncProductQueriesToSearchBar();
+  } catch (err) {
+    $("#pm-name").textContent = "⚠️ Không nhận diện được ảnh";
+    $("#pm-status").textContent = "Lỗi: " + err.message;
+  }
+}
+
+async function matchExistingPostsForActiveProduct() {
+  if (!state.activeProductProfile) return;
+  const btn = $("#btn-pm-match-local");
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetchJson("/api/crawler/match-product", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        product_profile: state.activeProductProfile,
+        limit: 40,
+        min_score: 24,
+      }),
+    });
+    state.productMatchPosts = res.posts || [];
+    state.productScoreMap = {};
+    state.productMatchPosts.forEach((p) => {
+      state.productScoreMap[String(p.id)] = {
+        score: p.product_match_score || 0,
+        reasons: p.product_match_reasons || [],
+      };
+    });
+    const pmBtn = document.querySelector('[data-filter="product_match"]');
+    if (pmBtn) {
+      $("#pm-filter-count").textContent = state.productMatchPosts.length;
+      pmBtn.classList.remove("hidden");
+    }
+    activateQueueFilterTab("product_match");
+    await refreshCrawlerQueue();
+  } catch (err) {
+    $("#pm-status").textContent = "Lỗi lọc kho: " + err.message;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function initProductVisualSearch() {
+  const fileInp = $("#inp-product-photo");
+  const photoBtn = $("#btn-product-photo");
+  const camBtn = $("#btn-product-camera");
+  const hub = $("#search-hub-surface");
+
+  photoBtn?.addEventListener("click", () => fileInp?.click());
+  $("#btn-pm-change")?.addEventListener("click", () => fileInp?.click());
+  camBtn?.addEventListener("click", openProductCameraModal);
+  $("#btn-pm-retake")?.addEventListener("click", openProductCameraModal);
+
+  fileInp?.addEventListener("change", () => {
+    const f = fileInp.files?.[0];
+    if (f) analyzeUploadedProductFile(f);
+    fileInp.value = "";
+  });
+
+  // Camera modal buttons
+  $("#btn-close-camera")?.addEventListener("click", closeCameraModal);
+  $("#btn-camera-fallback-file")?.addEventListener("click", () => {
+    closeCameraModal();
+    fileInp?.click();
+  });
+  $("#btn-camera-switch")?.addEventListener("click", () => {
+    _cameraFacingMode = _cameraFacingMode === "environment" ? "user" : "environment";
+    openProductCameraModal();
+  });
+  $("#btn-camera-snap")?.addEventListener("click", () => {
+    const vid = $("#camera-video");
+    const cvs = $("#camera-canvas");
+    if (!vid || !cvs || !vid.videoWidth) return;
+    cvs.width = vid.videoWidth;
+    cvs.height = vid.videoHeight;
+    const ctx2d = cvs.getContext("2d");
+    ctx2d.drawImage(vid, 0, 0, cvs.width, cvs.height);
+    cvs.toBlob(
+      (blob) => {
+        if (!blob) return;
+        const captured = new File([blob], "camera_product.jpg", { type: "image/jpeg" });
+        closeCameraModal();
+        analyzeUploadedProductFile(captured);
+      },
+      "image/jpeg",
+      0.9
+    );
+  });
+
+  // Product match card actions
+  $("#btn-pm-close")?.addEventListener("click", () => {
+    $("#product-match-panel")?.classList.add("hidden");
+    state.activeProductProfile = null;
+    state.activeProductFile = null;
+    state.activeProductSelectedQueries = [];
+    if ($("#pm-hint")) $("#pm-hint").value = "";
+  });
+  $("#btn-pm-reanalyze")?.addEventListener("click", () => {
+    if (state.activeProductFile) {
+      analyzeUploadedProductFile(state.activeProductFile, ($("#pm-hint")?.value || "").trim());
+    }
+  });
+  $("#pm-hint")?.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      $("#btn-pm-reanalyze")?.click();
+    }
+  });
+  $("#btn-pm-match-local")?.addEventListener("click", matchExistingPostsForActiveProduct);
+  $("#btn-pm-crawl")?.addEventListener("click", () => {
+    syncProductQueriesToSearchBar();
+    $("#btn-start-crawl")?.click();
+  });
+
+  // Drag-and-drop any product image directly onto the Search Hub!
+  if (hub) {
+    ["dragenter", "dragover"].forEach((evt) => {
+      hub.addEventListener(evt, (ev) => {
+        if (ev.dataTransfer?.types?.includes("Files")) {
+          ev.preventDefault();
+          hub.classList.add("is-dragover");
+        }
+      });
+    });
+    ["dragleave", "drop"].forEach((evt) => {
+      hub.addEventListener(evt, () => hub.classList.remove("is-dragover"));
+    });
+    hub.addEventListener("drop", (ev) => {
+      const f = Array.from(ev.dataTransfer?.files || []).find((x) => x.type.startsWith("image/"));
+      if (f) {
+        ev.preventDefault();
+        analyzeUploadedProductFile(f);
+      }
+    });
+  }
+
+  // Ctrl+V paste product image anywhere while on Tab 1!
+  document.addEventListener("paste", (ev) => {
+    if (!$("#tab-crawl")?.classList.contains("active")) return;
+    const items = Array.from(ev.clipboardData?.items || []);
+    const imgItem = items.find((it) => it.type.startsWith("image/"));
+    if (imgItem) {
+      const f = imgItem.getAsFile();
+      if (f) {
+        ev.preventDefault();
+        analyzeUploadedProductFile(f);
+      }
+    }
+  });
+}
+
 // ======================== CRAWL QUEUE ========================
 function formatRelativeCrawlTime(isoStr) {
   if (!isoStr) return "";
@@ -828,29 +1221,50 @@ async function refreshCrawlerQueue() {
     idsParam = Array.from(state.latestCrawlPostIds).join(",");
   }
 
-  const sortBy = $("#queue-sort")?.value || "newest";
-  const nicheFilter = $("#queue-niche-filter")?.value || "all";
-  const qSearch = ($("#queue-search")?.value || "").trim();
-  const qs = new URLSearchParams({
-    moderation_status: modParam,
-    review_state: revParam,
-    niche_id: nicheFilter,
-    sort_by: sortBy,
-    limit: "60",
-  });
-  if (idsParam) qs.set("ids", idsParam);
-  if (qSearch) qs.set("q", qSearch);
+  let posts = [];
+  if (state.queueFilter === "product_match") {
+    posts = [...(state.productMatchPosts || [])];
+  } else {
+    const sortBy = $("#queue-sort")?.value || "newest";
+    const nicheFilter = $("#queue-niche-filter")?.value || "all";
+    const qSearch = ($("#queue-search")?.value || "").trim();
+    const qs = new URLSearchParams({
+      moderation_status: modParam,
+      review_state: revParam,
+      niche_id: nicheFilter,
+      sort_by: sortBy,
+      limit: "60",
+    });
+    if (idsParam) qs.set("ids", idsParam);
+    if (qSearch) qs.set("q", qSearch);
 
-  const posts = await fetchJson(`/api/crawler/posts?${qs.toString()}`);
+    posts = await fetchJson(`/api/crawler/posts?${qs.toString()}`);
+    if (state.queueFilter === "latest" && Object.keys(state.productScoreMap || {}).length) {
+      posts.sort((a, b) => {
+        const sa = state.productScoreMap[String(a.id)]?.score || 0;
+        const sb = state.productScoreMap[String(b.id)]?.score || 0;
+        if (sb !== sa) return sb - sa;
+        return (b.viral_score || 0) - (a.viral_score || 0);
+      });
+    }
+  }
 
   const list = $("#queue-list");
   list.innerHTML = "";
   if (!posts.length) {
-    list.innerHTML = `<div class="surface muted-xs" style="text-align:center;padding:28px;">Không có bài nào trong mục này. Bấm <strong>🔥 Quét bài mới</strong> hoặc chuyển tab <strong>Tất cả</strong>!</div>`;
+    list.innerHTML =
+      state.queueFilter === "product_match"
+        ? `<div class="surface muted-xs" style="text-align:center;padding:28px;">Chưa có bài khớp sản phẩm trong kho cũ. Bấm <strong>🎯 Săn bài mới khớp SP này</strong> để cào bài thật từ mạng xã hội ngay!</div>`
+        : `<div class="surface muted-xs" style="text-align:center;padding:28px;">Không có bài nào trong mục này. Bấm <strong>🔍 Săn bài ngay</strong> hoặc chuyển tab <strong>Tất cả</strong>!</div>`;
     return;
   }
 
   posts.forEach((p) => {
+    const pmInfo = state.productScoreMap[String(p.id)] || (p.product_match_score ? { score: p.product_match_score, reasons: p.product_match_reasons || [] } : null);
+    const pmBadgeHtml =
+      pmInfo && pmInfo.score >= 22
+        ? `<span class="pill pm-match" title="${escapeHtml((pmInfo.reasons || []).join(" · "))}">🎯 Khớp SP ${pmInfo.score}%</span>`
+        : "";
     const isFreshCrawl = state.latestCrawlPostIds.has(p.id) || isRecentlyCrawled(p.crawled_at, 15);
     const isHighDebate = (p.replies_count || 0) >= 15 && (p.replies_count || 0) / Math.max(p.likes_count || 1, 1) >= 0.12;
     const card = document.createElement("div");
@@ -929,6 +1343,7 @@ async function refreshCrawlerQueue() {
           </div>
         </div>
         <div class="q-badges">
+          ${pmBadgeHtml}
           ${(p.videos || []).length ? `<span class="pill fresh">🎬 Có Video</span>` : ""}
           ${isFreshCrawl ? `<span class="pill fresh">🆕 MỚI CÀO</span>` : ""}
           ${isHighDebate ? `<span class="pill debate">⚡ Tranh cãi cao</span>` : ""}
@@ -1213,6 +1628,7 @@ $("#btn-start-crawl")?.addEventListener("click", async () => {
         custom_queries: customQueries,
         platform: chosenPlatform,
         allow_shopping: allowShopping,
+        product_profile: state.activeProductProfile || null,
         min_likes: parseInt($("#crawl-min-likes").value || "10", 10),
         min_replies: parseInt($("#crawl-min-replies").value || "3", 10),
         moderation_mode: $("#crawl-mod-mode").value,
@@ -1232,6 +1648,9 @@ $("#btn-start-crawl")?.addEventListener("click", async () => {
           const touched = st.summary?.touched_post_ids || [];
           if (st.status === "completed" && touched.length) {
             state.latestCrawlPostIds = new Set(touched);
+            if (st.summary?.product_scores) {
+              state.productScoreMap = { ...(state.productScoreMap || {}), ...st.summary.product_scores };
+            }
             const latestBtn = document.querySelector('[data-filter="latest"]');
             if (latestBtn) {
               $("#latest-crawl-count").textContent = touched.length;

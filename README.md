@@ -22,8 +22,10 @@ Tool **săn bài hot & tự động edit video dọc 9:16** (TikTok / Reels / Yo
 
 ## ✨ Tính năng nổi bật
 
-- **🔥 Săn bài & kéo comment thông minh**:
-  - Hỗ trợ dán link **Threads / Facebook / YouTube / X** hoặc quét bảng tin theo ngách (*Topic triệu view, Rage Bait, Hài nhảm, Phản dame...*).
+- **🔥 Săn bài đa chủ đề & Tìm bài khớp ảnh sản phẩm (AI Visual Search)**:
+  - **Thanh tìm kiếm tự do** trên **Threads VN, Facebook, YouTube, X** cho mọi chủ đề, sản phẩm, dịp lễ (*Đồ Giáng Sinh, Đồ Tết, Quà tặng, Decor phòng, Review đồ hay ho...*) kèm nút **⭐ Lưu chủ đề riêng** và **🛍️ Chế độ Săn Đồ / Review** (giữ bài hỏi mua & gợi ý thật, vẫn chặn link spam/SĐT/cờ bạc).
+  - **🖼️ Chọn ảnh / 📷 Chụp camera / kéo thả / Ctrl+V ảnh sản phẩm**: AI SigLIP offline (miễn phí 100%, không cần API key; tự nâng cấp sang Gemini/OpenAI Vision nếu có key) tự nhận diện món đồ bro muốn bán, sinh từ khóa tìm bài khớp, chấm điểm **`🎯 Khớp SP %`** và gợi ý góc lồng bán hàng.
+  - Hỗ trợ dán link trực tiếp **Threads / Facebook / YouTube / X** hoặc quét bảng tin theo ngách (*Topic triệu view, Rage Bait, Hài nhảm, Phản dame...*).
   - Tự động gom **comment lồng (nested replies)** theo đúng cấu trúc cây dọc Threads, cho phép tích chọn/bỏ từng phản hồi con.
   - **Bộ lọc quảng cáo & seeding 3 lớp** tự động chặn comment bán hàng, link affiliate, spam tự rep quảng cáo.
 - **🎙️ Giọng đọc tiếng Việt tự nhiên + Từ điển Gen Z**:
