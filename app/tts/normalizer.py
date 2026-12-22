@@ -223,16 +223,16 @@ def _protect_story_initials(text: str) -> tuple[str, dict[str, str]]:
     phonetic_map = {"A": "A", "B": "Bê", "C": "Xê"}
 
     def _mask(ch: str) -> str:
-        key = f"__STORYCHAR{ch}__"
-        tokens[key] = phonetic_map[ch]
+        up = ch.upper()
+        key = f"__STORYCHAR{up}__"
+        tokens[key] = phonetic_map.get(up, ch)
         return key
 
     if multi_chars:
         out = re.sub(r"(?<![0-9A-Za-zÀ-ỹ])([ABC])(?![0-9A-Za-zÀ-ỹ])", lambda m: _mask(m.group(1)), text)
     else:
         pre_re = re.compile(
-            r"(\b(?:về|là|của|cho|với|gặp|hỏi|thấy|nghe|nói|nhìn|tên|cạnh|bên|xong|nên|rồi|thì|nếu|khi|lúc|tại|nhà|bạn|anh|chị|em|thằng|con|đứa)\s+)([ABC])(?![0-9A-Za-zÀ-ỹ])",
-            flags=re.IGNORECASE,
+            r"(\b(?i:về|là|của|cho|với|gặp|hỏi|thấy|nghe|nói|nhìn|tên|cạnh|bên|xong|nên|rồi|thì|nếu|khi|lúc|tại|nhà|bạn|anh|chị|em|thằng|con|đứa)\s+)([ABC])(?![0-9A-Za-zÀ-ỹ])"
         )
         post_re = re.compile(
             r"(?<![0-9A-Za-zÀ-ỹ])([ABC])(?=\s*(?:[,.;:!?]|\(?\s*(?:nữ|nam|sinh|sn|19\d\d|20\d\d)|\b(?:đi|vô|vào|ra|nói|thấy|mới|cọc|bảo|cúp|ktra|kiểm|đã|chưa|bị|lại|cũng|ko|không|đang|hỏi|nhắn|gọi|biết|bit|làm|mua|bán|ăn|ngủ|khóc|cười|chửi|bỏ|chạy|về|ở|có|là)\b))"
