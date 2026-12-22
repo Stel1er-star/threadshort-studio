@@ -47,14 +47,17 @@ _HARD_AD_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Shopping-safe mode: only hard-block external spam links, phone PII, Zalo/Tele, job recruiting, link-in-bio spam & gambling.
-# Allows genuine buyer questions, gift discussions, product reviews & platform mentions (Shopee, TikTok Shop, decor, giá, order).
+# Known e-commerce / shopping domains allowed when allow_shopping=True (rewritten to "để link ở dưới bài nhé" in TTS!)
+_TRUSTED_SHOP_URL_RE = re.compile(
+    r"https?://\S*(?:shopee\.vn|shp\.ee|shope\.ee|lazada\.vn|lzd\.co|tiki\.vn|sendo\.vn|vt\.tiktok\.com|tiktok\.com/t)\S*",
+    re.IGNORECASE,
+)
+
+# Shopping-safe mode: only hard-block non-shop spam links, phone PII, Zalo/Tele, job recruiting, link-in-bio spam & gambling.
+# Allows genuine buyer questions, gift discussions, product reviews & trusted e-commerce product links (rewritten in TTS).
 _SHOPPING_HARD_SPAM_RE = re.compile(
     r"("
-    r"https?://\S+|"
     r"\b0\d{8,10}\b|"
-    r"link\s*(?:ở|trong|dưới|trên)?\s*(?:bio|tiểu\s*sử|trang\s*cá\s*nhân)|"
-    r"(?:bấm|nhấn)\s*(?:vào\s*)?(?:link|bio|giỏ\s*hàng|tiểu\s*sử)|"
     r"chốt\s*đơn\s*(?:ngay|nhanh|liền)|"
     r"(?:ib|inbox|nhắn\s*tin|liên\s*hệ)\s*(?:zalo|tele(?:gram)?|báo\s*giá)|"
     r"(?:zalo|tele(?:gram)?)\s*[:\-]?\s*\d|"
@@ -159,7 +162,11 @@ def detect_ad_or_seeding(
     if allow_shopping:
         m_spam = _SHOPPING_HARD_SPAM_RE.search(raw)
         if m_spam:
-            return True, f"Spam / Link / Tuyển CTV ({m_spam.group(0)[:24]})"
+            return True, f"Spam / SĐT / Tuyển CTV ({m_spam.group(0)[:24]})"
+        # Reject unknown non-ecommerce external links, but allow trusted Shopee/Lazada/Tiki/TikTok Shop product links
+        stripped_shop = _TRUSTED_SHOP_URL_RE.sub(" ", raw)
+        if re.search(r"https?://\S+", stripped_shop, re.I):
+            return True, "Link ngoài không phải sàn TMĐT"
         return False, ""
 
     m_hard = _HARD_AD_RE.search(raw)

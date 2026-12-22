@@ -11,6 +11,7 @@ import httpx
 from app.config import load_settings
 from app.director.meme_matcher import assign_contextual_memes, load_meme_catalog
 from app.moderation.comment_curator import curate_threads_comments
+from app.moderation.content_guard import is_shopping_query
 from app.moderation.euphemisms import apply_euphemisms
 from app.models import (
     CardPlatform,
@@ -24,7 +25,7 @@ from app.models import (
 )
 from app.ocr.image_reader import combine_caption_and_ocr, read_images_text, should_auto_ocr
 from app.presets import MOOD_PRESETS
-from app.tts.normalizer import normalize_for_tts
+from app.tts.normalizer import clean_shop_links_for_display, normalize_for_tts
 
 
 def detect_mood_heuristic(raw_text: str, req: DirectorPlanRequest) -> MoodId:
@@ -74,6 +75,7 @@ def _build_nested_replies_list(
         r_vids = [str(u) for u in (r.get("videos") or []) if u][:2]
         if not body and not r_imgs and not r_vids:
             continue
+        disp_body = clean_shop_links_for_display(body)
         v = voices[v_cur % len(voices)]
         v_cur += 1
         enabled_val = bool(r.get("enabled", r.get("auto_selected", True)))
@@ -82,7 +84,7 @@ def _build_nested_replies_list(
                 author=str(r.get("author") or f"user_rep_{ri+1}"),
                 avatar_url=r.get("avatar_url"),
                 timestamp=str(r.get("timestamp") or "1 giờ"),
-                text=body,
+                text=disp_body,
                 spoken_text=normalize_for_tts(body, language=lang) if body else "",
                 voice_id=v,
                 images=r_imgs,
@@ -112,6 +114,7 @@ def _build_rule_based_plan(req: DirectorPlanRequest) -> ProjectScript:
     eff_auto_sfx = bool(settings_def.get("auto_sfx", True)) if req.auto_sfx is None else bool(req.auto_sfx)
     plat_raw = (req.source_platform or "threads").lower()
     thread_card_plat: CardPlatform = plat_raw if plat_raw in ("threads", "facebook", "youtube", "tiktok") else "threads"
+    eff_allow_shopping = is_shopping_query(req.raw_text) or (not req.smart_comment_filter)
     scenes: list[SceneItem] = []
     filter_stats: dict[str, int] = {}
 
@@ -133,7 +136,7 @@ def _build_rule_based_plan(req: DirectorPlanRequest) -> ProjectScript:
                 author=req.post_author or "secret.threads",
                 avatar_url=req.post_avatar,
                 timestamp=req.post_timestamp or "18/10",
-                display_text=post_text,
+                display_text=clean_shop_links_for_display(post_text),
                 spoken_text=normalize_for_tts(post_text, language=lang),
                 voice_id=voices[0],
                 images=req.post_images[:4],
@@ -160,6 +163,7 @@ def _build_rule_based_plan(req: DirectorPlanRequest) -> ProjectScript:
             post_author=req.post_author or "",
             smart_filter=req.smart_comment_filter,
             max_parents=12,
+            allow_shopping=eff_allow_shopping,
         )
         filter_stats = curated["stats"]
         curated_threads = curated["threads"]
@@ -184,7 +188,7 @@ def _build_rule_based_plan(req: DirectorPlanRequest) -> ProjectScript:
                         author=str(c.get("author") or "user"),
                         avatar_url=c.get("avatar_url"),
                         timestamp=str(c.get("timestamp") or "1 giờ"),
-                        display_text=body,
+                        display_text=clean_shop_links_for_display(body),
                         spoken_text=normalize_for_tts(body, language=lang) if body else "",
                         voice_id=v,
                         images=[str(u) for u in (c.get("images") or []) if u][:4],
@@ -207,7 +211,7 @@ def _build_rule_based_plan(req: DirectorPlanRequest) -> ProjectScript:
                             author=str(c.get("author") or f"user_{si+1}"),
                             avatar_url=c.get("avatar_url"),
                             timestamp=str(c.get("timestamp") or "1 giờ"),
-                            text=body,
+                            text=clean_shop_links_for_display(body),
                             spoken_text=normalize_for_tts(body, language=lang),
                             voice_id=v,
                             likes=str(c.get("likes") or "89"),
@@ -264,7 +268,7 @@ def _build_rule_based_plan(req: DirectorPlanRequest) -> ProjectScript:
                         author=str(c.get("author") or f"user_{ci+1}"),
                         avatar_url=c.get("avatar_url"),
                         timestamp=str(c.get("timestamp") or "1 giờ"),
-                        display_text=body,
+                        display_text=clean_shop_links_for_display(body),
                         spoken_text=normalize_for_tts(body, language=lang) if body else "",
                         voice_id=v,
                         images=c_imgs,
@@ -436,7 +440,7 @@ def _build_rule_based_plan(req: DirectorPlanRequest) -> ProjectScript:
                 author=req.post_author or "user.threads",
                 avatar_url=req.post_avatar,
                 timestamp=req.post_timestamp or "2 giờ",
-                display_text=post_text,
+                display_text=clean_shop_links_for_display(post_text),
                 spoken_text=normalize_for_tts(post_text, language=lang),
                 voice_id=post_voice,
                 images=req.post_images[:4],
@@ -520,6 +524,7 @@ def _build_rule_based_plan(req: DirectorPlanRequest) -> ProjectScript:
             post_author=req.post_author or "",
             smart_filter=req.smart_comment_filter,
             max_parents=12,
+            allow_shopping=eff_allow_shopping,
         )
         filter_stats = curated["stats"]
         curated_threads = curated["threads"]
@@ -551,7 +556,7 @@ def _build_rule_based_plan(req: DirectorPlanRequest) -> ProjectScript:
                     author=str(c.get("author") or f"user_{ci+1}"),
                     avatar_url=c.get("avatar_url"),
                     timestamp=str(c.get("timestamp") or "1 giờ"),
-                    display_text=body,
+                    display_text=clean_shop_links_for_display(body),
                     spoken_text=normalize_for_tts(body, language=lang) if body else "",
                     voice_id=voice,
                     images=c_imgs,

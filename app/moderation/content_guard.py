@@ -187,6 +187,10 @@ def moderate_text(
             }
 
     for pat, label in _SPAM_PATTERNS:
+        if allow_shopping and label in ("external_link", "spam_promo"):
+            # In shopping mode, trusted e-commerce links (Shopee/Lazada/Tiki/TikTok Shop) are allowed & rewritten in TTS;
+            # detect_ad_or_seeding(..., allow_shopping=True) below still blocks unknown external links & hard spam!
+            continue
         if re.search(pat, low, flags=re.I):
             flags.append(label)
             reasons.append(f"Spam / Link / SĐT ({label})")
