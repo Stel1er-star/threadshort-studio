@@ -881,6 +881,16 @@ textarea.input-clean { resize: vertical; }
 }
 
 /* CUSTOM LOGO & WATERMARK BAR */
+.studio-bgm-bar {
+  margin-top: 8px;
+}
+.bgm-vol-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  cursor: pointer;
+}
 .studio-logo-bar {
   margin-top: 10px; padding: 8px 10px; border-radius: 10px;
   background: #0b0e16; border: 1px solid var(--border);

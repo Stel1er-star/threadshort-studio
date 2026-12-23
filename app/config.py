@@ -115,6 +115,7 @@ def default_settings() -> dict[str, Any]:
         "auto_ocr_images": False,
         "auto_meme": True,
         "auto_sfx": True,
+        "default_bgm_volume": 0.38,
         "saved_search_topics": [],
     }
 

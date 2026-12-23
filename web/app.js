@@ -15,6 +15,7 @@ const state = {
   watermarkStyle: "circle",
   autoMeme: true,
   autoSfx: true,
+  bgmVolume: 0.38,
   savedSearchTopics: [],
   userEditedThresholds: false,
   activeProductProfile: null,
@@ -213,8 +214,14 @@ async function init() {
   }
   state.autoMeme = settings.auto_meme !== false;
   state.autoSfx = settings.auto_sfx !== false;
+  state.bgmVolume = typeof settings.default_bgm_volume === "number" ? settings.default_bgm_volume : 0.38;
   if ($("#chk-auto-meme")) $("#chk-auto-meme").checked = state.autoMeme;
   if ($("#chk-auto-sfx")) $("#chk-auto-sfx").checked = state.autoSfx;
+  if ($("#rng-bgm-vol")) {
+    const pct = Math.round(state.bgmVolume * 100);
+    $("#rng-bgm-vol").value = String(pct);
+    if ($("#lbl-bgm-vol")) $("#lbl-bgm-vol").textContent = `${pct}%`;
+  }
   updateMemeModeBadge();
   updateLogoPreviewUI();
 
@@ -1832,6 +1839,18 @@ function loadScriptIntoUI(script) {
   if ($("#inp-custom-mask-names")) $("#inp-custom-mask-names").value = (script.custom_mask_names || []).join(", ");
   updatePrivacyCustomRowVisibility();
   if ($("#sel-bgm")) $("#sel-bgm").value = script.bgm_file || "";
+  const volNum =
+    typeof script.bgm_volume === "number"
+      ? script.bgm_volume
+      : typeof state.bgmVolume === "number"
+      ? state.bgmVolume
+      : 0.38;
+  script.bgm_volume = volNum;
+  if ($("#rng-bgm-vol")) {
+    const pct = Math.round(volNum * 100);
+    $("#rng-bgm-vol").value = String(pct);
+    if ($("#lbl-bgm-vol")) $("#lbl-bgm-vol").textContent = `${pct}%`;
+  }
   $("#inp-watermark").value = script.watermark_text !== undefined && script.watermark_text !== null ? script.watermark_text : $("#inp-watermark").value;
   if (script.watermark_avatar !== undefined && script.watermark_avatar !== null && script.watermark_avatar !== "") {
     state.watermarkAvatar = script.watermark_avatar;
@@ -1863,6 +1882,11 @@ function syncScriptMeta() {
   state.script.watermark_style = state.watermarkStyle || "circle";
   state.script.background_file = state.selectedBackground || $("#sel-bg")?.value || null;
   state.script.bgm_file = $("#sel-bgm")?.value || null;
+  if ($("#rng-bgm-vol")) {
+    const v = Math.max(0, Math.min(1, parseInt($("#rng-bgm-vol").value || "38", 10) / 100));
+    state.bgmVolume = v;
+    state.script.bgm_volume = v;
+  }
   state.script.card_position = $("#sel-card-pos")?.value || "auto";
   state.script.card_animation = $("#sel-card-anim")?.value || "auto";
   state.script.hook_banner_text = ($("#inp-hook-banner")?.value || "").trim() || null;
@@ -1901,6 +1925,23 @@ function updatePrivacyCustomRowVisibility() {
   });
 });
 $("#inp-custom-mask-names")?.addEventListener("input", () => syncScriptMeta());
+
+let _bgmVolSaveTimer = null;
+$("#rng-bgm-vol")?.addEventListener("input", (ev) => {
+  const pct = Math.max(0, Math.min(100, parseInt(ev.target.value || "38", 10)));
+  if ($("#lbl-bgm-vol")) $("#lbl-bgm-vol").textContent = `${pct}%`;
+  state.bgmVolume = pct / 100;
+  if (state.script) state.script.bgm_volume = state.bgmVolume;
+  clearTimeout(_bgmVolSaveTimer);
+  _bgmVolSaveTimer = setTimeout(() => {
+    fetchJson("/api/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ default_bgm_volume: state.bgmVolume }),
+    }).catch(() => {});
+  }, 400);
+});
+$("#sel-bgm")?.addEventListener("change", () => syncScriptMeta());
 
 function updateMemeModeBadge() {
   const badge = $("#meme-mode-badge");

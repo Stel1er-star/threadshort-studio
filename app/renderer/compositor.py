@@ -734,19 +734,23 @@ def _mix_audio_timeline(
         )
         mix_inputs.append("[sfx_bus]")
 
-    # Add ducked BGM
-    if bgm_path and bgm_path.exists():
+    # Add loudness-normalized & gently ducked BGM (stays clearly audible under -14 LUFS voice without drowning speech)
+    if bgm_path and bgm_path.exists() and bgm_volume > 0.005:
         inputs.extend(["-stream_loop", "-1", "-i", str(bgm_path)])
         bgm_idx = idx
         fc_parts.append("[speech_bus]asplit=2[sp_main][sp_sc]")
         # Replace [speech_bus] in mix_inputs with [sp_main]
         mix_inputs[0] = "[sp_main]"
         fc_parts.append(
-            f"[{bgm_idx}:a]aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:{total_duration:.3f},volume={bgm_volume:.3f}[bgm_raw]"
+            f"[{bgm_idx}:a]atrim=0:{total_duration:.3f},"
+            f"loudnorm=I=-16:TP=-2.0:LRA=11,"
+            f"aresample=44100,aformat=sample_rates=44100:channel_layouts=stereo,"
+            f"volume={bgm_volume:.3f}[bgm_raw]"
         )
-        ratio = max(2.0, min(12.0, bgm_volume / max(0.02, bgm_duck_volume)))
+        # Gentle musical ducking (-3 to -5 dB during speech instead of crushing BGM to silence)
+        ratio = max(1.4, min(2.6, bgm_volume / max(0.08, bgm_duck_volume)))
         fc_parts.append(
-            f"[bgm_raw][sp_sc]sidechaincompress=threshold=0.015:ratio={ratio:.1f}:attack=35:release=380:makeup=1[bgm_ducked]"
+            f"[bgm_raw][sp_sc]sidechaincompress=threshold=0.06:ratio={ratio:.2f}:attack=45:release=320:knee=4:makeup=1[bgm_ducked]"
         )
         mix_inputs.append("[bgm_ducked]")
 
@@ -1686,12 +1690,20 @@ async def render_project_async(
 
     # 5. Mix multi-track audio
     mixed_audio = job_dir / "audio_mix.wav"
+    eff_bgm_vol = (
+        max(0.0, min(1.0, float(script.bgm_volume)))
+        if script.bgm_volume is not None
+        else float(preset.bgm_volume)
+    )
+    duck_scale = float(preset.bgm_duck_volume) / max(0.05, float(preset.bgm_volume))
+    eff_bgm_duck = round(eff_bgm_vol * duck_scale, 3)
+
     _mix_audio_timeline(
         total_duration=timeline_t,
         audio_events=audio_events,
         bgm_path=bgm_path,
-        bgm_volume=preset.bgm_volume,
-        bgm_duck_volume=preset.bgm_duck_volume,
+        bgm_volume=eff_bgm_vol,
+        bgm_duck_volume=eff_bgm_duck,
         out_audio_path=mixed_audio,
     )
 

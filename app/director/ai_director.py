@@ -578,6 +578,8 @@ def _build_rule_based_plan(req: DirectorPlanRequest) -> ProjectScript:
 
     wm_avatar = req.watermark_avatar if req.watermark_avatar is not None else (settings_def.get("default_watermark_avatar") or None)
     wm_style = req.watermark_style or settings_def.get("default_watermark_style") or "circle"
+    def_bgm_vol = settings_def.get("default_bgm_volume")
+    eff_bgm_vol = float(def_bgm_vol) if isinstance(def_bgm_vol, (int, float)) else preset.bgm_volume
     return ProjectScript(
         title=short_title or "ThreadShort Video",
         mood=mood,
@@ -587,6 +589,7 @@ def _build_rule_based_plan(req: DirectorPlanRequest) -> ProjectScript:
         watermark_text=req.watermark_text if req.watermark_text is not None else "NẮNG THREADS",
         watermark_avatar=wm_avatar or None,
         watermark_style=wm_style,
+        bgm_volume=eff_bgm_vol,
         auto_meme=eff_auto_meme,
         auto_sfx=eff_auto_sfx,
         comment_filter_stats=filter_stats,

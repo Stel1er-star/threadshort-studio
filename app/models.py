@@ -149,6 +149,7 @@ class ProjectScript(BaseModel):
     watermark_style: Literal["circle", "original", "none"] = "circle"
     background_file: Optional[str] = None
     bgm_file: Optional[str] = None
+    bgm_volume: Optional[float] = None
     card_position: Literal["auto", "top", "center", "bottom"] = "auto"
     card_animation: Literal["auto", "pop", "slide", "fade", "none"] = "auto"
     hook_banner_text: Optional[str] = None
@@ -190,8 +191,8 @@ class MoodPreset(BaseModel):
     default_language: Literal["vi", "en"] = "vi"
     background_folder: str
     bgm_folder: str
-    bgm_volume: float = 0.18
-    bgm_duck_volume: float = 0.06
+    bgm_volume: float = 0.38
+    bgm_duck_volume: float = 0.24
     dim_background: float = 0.0
     blur_background: float = 0.0
     card_animation: Literal["pop", "fade", "slide"] = "pop"
